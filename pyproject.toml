@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pm2mine"
+version = "0.1.0"
+description = "Process mining engine behind the PM2 process mining skill"
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+    "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+alignment = ["pm4py>=2.7"]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools]
+packages = ["pm2mine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
