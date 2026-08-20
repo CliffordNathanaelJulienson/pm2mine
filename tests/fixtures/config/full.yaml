@@ -1,0 +1,71 @@
+process:
+  name: "Bike repair jobs"
+  description: "Drop-off through customer pickup"
+  config_version: 1
+
+source:
+  path: "exports/repairs_*.csv"
+  format: csv
+  sheet: null
+  encoding: utf-8
+
+shape:
+  layout: wide
+  case_column: "ticket_id"
+  milestone_columns:
+    dropped_at: "Bike dropped off"
+    estimated_at: "Estimate given"
+    parts_ordered_at: "Parts ordered"
+    repaired_at: "Repair done"
+    picked_up_at: "Customer picked up"
+  activity_column: null
+  timestamp_column: null
+
+timestamps:
+  format: auto
+  timezone: "America/Toronto"
+  granularity: minute
+  semantics: completion
+  tie_break: normative_order
+
+activities:
+  canonical:
+    - "Bike dropped off"
+    - "Estimate given"
+    - "Parts ordered"
+    - "Repair done"
+    - "Customer picked up"
+  aliases:
+    "dropped off": "Bike dropped off"
+    "PICKED UP": "Customer picked up"
+  drop: ["Note added"]
+
+calendar:
+  duration_basis: business
+  working_days: [tue, wed, thu, fri, sat]
+  working_hours: ["10:00", "18:00"]
+  holidays: ["2026-07-01"]
+
+normative_flow:
+  - "Bike dropped off"
+  - "Estimate given"
+  - optional: "Parts ordered"
+  - "Repair done"
+  - "Customer picked up"
+repeatable: ["Parts ordered"]
+
+cases:
+  window: ["2026-01-01", "2026-06-30"]
+  incomplete: flag
+  incomplete_rule: last_activity_not_in_end_states
+  end_states: ["Customer picked up"]
+
+analysis:
+  min_sample_for_claim: 20
+  variant_coverage: 0.80
+  conformance_backend: auto
+  max_cases_for_alignment: 50000
+
+privacy:
+  hash_case_ids: false
+  carry_attributes: ["bike_type", "mechanic"]

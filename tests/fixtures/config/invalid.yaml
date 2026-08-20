@@ -1,0 +1,15 @@
+process:
+  name: "Bike repair jobs"
+
+source:
+  path: "exports/repairs.csv"
+
+shape:
+  layout: long
+  case_column: "ticket_id"
+  activity_column: "event"
+  timestamp_column: "event_time"
+
+normative_flow:
+  - "Bike dropped off"
+  - "Frame welded"
