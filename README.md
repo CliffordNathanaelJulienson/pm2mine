@@ -31,7 +31,7 @@ as one job, and whether a timestamp meant when the work happened or just when
 somebody typed it in.
 
 The tools I wrote there belong to that company and stay with them. This repo is
-the general version, written from scratch, for anyone who has an export sitting
+the general version, written from scratch for anyone who has an export sitting
 around and a process they are curious about. A lot of the questions it asks are
 questions I only learned to ask because I got them wrong the first time.
 
