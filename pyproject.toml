@@ -21,3 +21,6 @@ packages = ["pm2mine"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# pm4py leans on numpy's matrix class internally. Not ours to fix, and it
+# drowns out warnings that are.
+filterwarnings = ["ignore:the matrix subclass:PendingDeprecationWarning"]
