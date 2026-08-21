@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Run the {{process_name}} analysis and write the findings report.
+
+The analysis code sits in `pm2mine/`, beside this file. It is a copy, taken when
+this skill was generated on {{generated_on}}, so nothing outside this folder can
+change what the numbers mean.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from pm2mine.analysis import run  # noqa: E402
+from pm2mine.config import ConfigError, load_config  # noqa: E402
+from pm2mine.report import build_report  # noqa: E402
+
+DEFAULT_CONFIG = HERE.parent / "process_config.yaml"
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG))
+    parser.add_argument("--out", default=None, help="where to write the report")
+    args = parser.parse_args(argv)
+
+    try:
+        config = load_config(args.config)
+    except ConfigError as error:
+        print(error, file=sys.stderr)
+        return 1
+    except FileNotFoundError as missing:
+        print(missing, file=sys.stderr)
+        return 1
+
+    try:
+        analysis = run(config)
+    except FileNotFoundError as missing:
+        print(missing, file=sys.stderr)
+        return 1
+
+    report = build_report(analysis)
+    if args.out:
+        destination = Path(args.out)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(report, encoding="utf-8")
+        print(f"Wrote {destination}")
+    else:
+        print(report)
+
+    return 0 if analysis.usable else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

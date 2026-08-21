@@ -1,0 +1,90 @@
+---
+name: {{slug}}
+description: {{description}}
+---
+
+# {{process_name}}
+
+{{process_description}}
+
+This skill was written for one process, from one intake conversation, on
+{{generated_on}}. It runs the same analysis the same way every time, so this
+month's numbers can be compared with last month's.
+
+## When to use it
+
+Use this when there is a fresh export of {{process_name}} to look at, or when
+someone asks how long the work is taking, where it is getting stuck, what is
+being redone, or whether it follows the agreed steps.
+
+## How to run it
+
+Put the new export where the config expects it, then run:
+
+```bash
+python scripts/run_analysis.py --out findings.md
+```
+
+That reads `process_config.yaml`, builds the event log, runs the analysis, and
+writes a markdown report. Show the report to the user and walk through the
+checklist at its end with them — the numbers are only as good as the answers to
+those questions.
+
+If the export moved, point at it directly:
+
+```bash
+python scripts/run_analysis.py --config process_config.yaml --out findings.md
+```
+
+## What this process looks like
+
+The steps this process is made of:
+
+{{activity_bullets}}
+
+The order the work is supposed to go in:
+
+{{stated_flow}}
+
+Cases are counted as finished when they reach: {{end_states}}.
+
+## The settings that matter
+
+These four were decided during intake, and each one changes the numbers.
+
+- **Timestamps mean {{semantics}}.** That decides whether a measured gap is work
+  or waiting.
+- **Durations are counted in {{duration_basis_phrase}}.** {{calendar_phrase}}
+- **Unfinished cases are {{incomplete_phrase}}.** Every export catches some work
+  mid-flight, and mixing those into the timings drags them toward zero.
+- **No timing claim is made below {{min_sample}} cases.** Under that the report
+  says so rather than quoting a median over a handful of jobs.
+
+They live in `process_config.yaml`, which is meant to be read and edited by
+hand. `references/your-process.md` explains each one in full.
+
+## Reading the report
+
+Two things to hold on to.
+
+A long gap between two steps can be real waiting, or it can be the delay before
+somebody types the update in. The data cannot tell those apart. Ask.
+
+If almost nothing matches the stated flow, suspect the flow before the process.
+A description that is slightly wrong produces exactly the same result as a
+process that is badly broken, and the report puts the most common real path next
+to the stated one so the two can be compared.
+
+## When to stop and redo the intake
+
+Regenerate this skill, rather than editing around the edges, when:
+
+- steps are added to or dropped from the process
+- the tracker changes, or the export gains or loses columns
+- the report keeps listing activities the config does not recognise
+- the working days or hours change
+
+## What it will not do
+
+It reports. It does not act. Recommendations come out as writing, and deciding
+what to change is the user's.

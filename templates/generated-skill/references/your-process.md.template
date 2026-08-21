@@ -1,0 +1,68 @@
+# {{process_name}} — what the settings mean
+
+Written on {{generated_on}} from the intake conversation. Everything here is a
+decision somebody made, not a default that fell out of the data. If one of them
+is wrong, the numbers built on it are wrong in a way nothing else will catch.
+
+## Where the data comes from
+
+- File: `{{source_path}}`
+- Format: {{source_format}}
+- Shape: {{layout}} — {{layout_phrase}}
+- Case column: `{{case_column}}` — one case is one {{case_noun}}
+
+The path is a pattern, so next month's export is picked up without editing
+anything, as long as it is named the same way and lands in the same place.
+
+## The steps
+
+{{activity_bullets}}
+
+Anything in the export that is not on this list is reported as unrecognised
+rather than dropped quietly. If it turns out to be noise, add it to
+`activities.drop`. If it is a real step, add it to `activities.canonical`.
+
+## The order the work should go in
+
+{{stated_flow}}
+
+This came from the user, not from the data. Discovering a flow from the log and
+then checking the log against it would prove nothing.
+
+## Timestamps
+
+Recorded as **{{semantics}}**, at **{{granularity}}** precision{{timezone_phrase}}.
+
+Start, completion, and when-someone-typed-it-in are three different things, and
+only one of them makes a gap mean waiting. If this is wrong, every duration in
+the report is measuring something other than what it claims.
+
+When two steps share a timestamp, they are ordered by **{{tie_break}}**.
+
+## Working time
+
+{{calendar_detail}}
+
+Wall-clock arithmetic on an operation that keeps regular hours inflates every
+duration and reports the weekend as a delay nobody can fix.
+
+## Finished and unfinished cases
+
+A case counts as finished once it reaches: {{end_states}}.
+
+Unfinished cases are **{{incomplete}}** — {{incomplete_phrase}}.
+
+## Thresholds
+
+- No timing claim below **{{min_sample}}** cases.
+- Variants are listed down to **{{variant_coverage}}** of cases.
+- Conformance backend: **{{conformance_backend}}**.
+
+## Rerunning this later
+
+```bash
+python scripts/run_analysis.py --out findings.md
+```
+
+The report names the conformance backend that ran, counts every row it dropped
+and why, and ends with a checklist of the things only you can settle.
