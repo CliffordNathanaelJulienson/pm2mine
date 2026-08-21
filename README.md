@@ -2,8 +2,10 @@
 
 A Claude Skill that looks at how a process really runs, using data you already have.
 
-**Status: early.** Only the config piece is built and tested so far. The rest is
-being written. Treat this as a project in progress, not a finished tool.
+**Status: working.** The skill runs end to end — intake, profiling, event log,
+analysis, report, and the generated skill at the end. 173 tests, including
+synthetic logs with a known bottleneck and a known rework rate that the analysis
+has to recover.
 
 ## What it does
 
@@ -99,9 +101,81 @@ fitness score. Without it, a simpler rules based check runs instead and sorts ea
 case into plain categories like "step missing" or "steps out of order". The report
 always says which one was used.
 
+## Try it
+
+A worked example ships with the repo. The export is synthetic, generated with a
+known slow step and a known amount of rework, so you can check the report finds
+what was put there.
+
+```bash
+pip install -e ".[dev]"
+python -m pm2mine analyse examples/bike-repair/process_config.yaml --out findings.md
+```
+
+Look at any export the same way:
+
+```bash
+python -m pm2mine profile path/to/your-export.csv
+```
+
+That prints every column, what it reads as, and whether there is anything worth
+mining. It is also where a snapshot gets refused.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `python -m pm2mine profile FILE` | describe an export and rule on it |
+| `python -m pm2mine validate CONFIG` | check a config before running anything |
+| `python -m pm2mine analyse CONFIG --out REPORT.md` | run everything, write the report |
+| `python -m pm2mine generate CONFIG --out DIR` | write the tailored skill |
+
+## What is in here
+
+```
+skills/pm2-process-mining/   the skill: SKILL.md plus eight reference files
+pm2mine/                     the analysis package
+  profile.py                   what shape is this file, and can it be mined
+  eventlog.py                  export to event log, counting everything dropped
+  worktime.py                  business-calendar duration maths
+  discovery.py                 variants and the directly-follows graph
+  performance.py               durations and bottleneck ranking
+  rework.py                    what gets done twice
+  conformance.py               two backends, one interface
+  report.py                    the markdown write-up
+  generate.py                  emits a skill built for one process
+templates/generated-skill/   what that emitted skill is made from
+examples/bike-repair/        a config and a synthetic export to run it on
+tests/                       including logs with planted ground truth
+resources/                   the PM2 paper
+```
+
+## The config
+
+One file, `process_config.yaml`, decides everything. It is YAML rather than JSON
+because the person it belongs to is meant to open it and change it.
+
+Four settings in it carry real judgement, and each produces confident nonsense
+when it is wrong:
+
+- **what a timestamp means** — start, finish, or when somebody typed it in. It
+  decides whether a gap is work or waiting.
+- **business time or wall clock** — wall clock on a weekday operation inflates
+  every duration and reports the weekend as a delay nobody can fix.
+- **what to do with unfinished cases** — every export catches work mid-flight.
+  Counted separately by default, never mixed into the timings.
+- **the smallest sample worth a claim** — below it the report says so instead of
+  quoting a median over four jobs.
+
+`skills/pm2-process-mining/references/stage-3-data-processing.md` goes through
+every field.
+
 ## Running the tests
 
 ```bash
 pip install -e ".[dev]"
 pytest
 ```
+
+`pm4py` is not needed to run them. The alignment tests skip themselves when it
+is missing.
