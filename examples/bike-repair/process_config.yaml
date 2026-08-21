@@ -1,0 +1,69 @@
+# A worked example. The export beside this file is synthetic: it was generated
+# with a known slow step, a known amount of rework and a known number of cases
+# that skip a step, so you can check the report finds what was put there.
+#
+# Run it with:
+#   python -m pm2mine analyse examples/bike-repair/process_config.yaml --out findings.md
+
+process:
+  name: "Bike repair jobs"
+  description: "Drop-off through customer pickup at a two-person repair shop"
+  config_version: 1
+
+source:
+  # A glob, so next month's export is picked up without editing anything.
+  path: "examples/bike-repair/repairs_*.csv"
+  format: csv
+  encoding: utf-8
+
+shape:
+  layout: long
+  case_column: "ticket_id"
+  activity_column: "event"
+  timestamp_column: "event_time"
+
+timestamps:
+  format: auto
+  timezone: "America/Toronto"
+  granularity: minute
+  # The date is filled in when the step finishes, so a gap is genuine waiting.
+  semantics: completion
+  tie_break: normative_order
+
+activities:
+  canonical:
+    - "Bike dropped off"
+    - "Estimate given"
+    - "Repair done"
+    - "Customer picked up"
+
+calendar:
+  # Wall clock on a shop that closes at six would report every night as a delay.
+  duration_basis: business
+  working_days: [mon, tue, wed, thu, fri]
+  working_hours: ["09:00", "17:00"]
+  holidays: []
+
+# Stated by the shop owner, not discovered from the data.
+normative_flow:
+  - "Bike dropped off"
+  - "Estimate given"
+  - "Repair done"
+  - "Customer picked up"
+
+cases:
+  # Some bikes were still on the rack when this export was taken. Counted
+  # separately rather than dragging the timings toward zero.
+  incomplete: flag
+  incomplete_rule: last_activity_not_in_end_states
+  end_states: ["Customer picked up"]
+
+analysis:
+  min_sample_for_claim: 20
+  variant_coverage: 0.80
+  conformance_backend: auto
+  max_cases_for_alignment: 50000
+
+privacy:
+  hash_case_ids: false
+  carry_attributes: []

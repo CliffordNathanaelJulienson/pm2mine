@@ -1,0 +1,564 @@
+ticket_id,event,event_time
+T-0000,Bike dropped off,2026-03-02 09:00
+T-0000,Estimate given,2026-03-02 11:00
+T-0000,Repair done,2026-03-05 11:00
+T-0000,Estimate given,2026-03-05 13:00
+T-0000,Repair done,2026-03-10 13:00
+T-0000,Customer picked up,2026-03-10 15:00
+T-0001,Bike dropped off,2026-03-03 09:00
+T-0001,Estimate given,2026-03-03 11:00
+T-0001,Repair done,2026-03-06 11:00
+T-0001,Customer picked up,2026-03-06 13:00
+T-0002,Bike dropped off,2026-03-04 09:00
+T-0002,Estimate given,2026-03-04 11:00
+T-0002,Repair done,2026-03-09 11:00
+T-0002,Customer picked up,2026-03-09 13:00
+T-0003,Bike dropped off,2026-03-05 09:00
+T-0003,Estimate given,2026-03-05 11:00
+T-0003,Repair done,2026-03-10 11:00
+T-0003,Customer picked up,2026-03-10 13:00
+T-0004,Bike dropped off,2026-03-06 09:00
+T-0004,Estimate given,2026-03-06 11:00
+T-0004,Repair done,2026-03-11 11:00
+T-0004,Customer picked up,2026-03-11 13:00
+T-0005,Bike dropped off,2026-03-09 09:00
+T-0005,Estimate given,2026-03-09 11:00
+T-0005,Repair done,2026-03-12 11:00
+T-0005,Customer picked up,2026-03-12 13:00
+T-0006,Bike dropped off,2026-03-10 09:00
+T-0006,Estimate given,2026-03-10 11:00
+T-0006,Repair done,2026-03-13 11:00
+T-0006,Customer picked up,2026-03-13 13:00
+T-0007,Bike dropped off,2026-03-11 09:00
+T-0007,Estimate given,2026-03-11 11:00
+T-0007,Repair done,2026-03-16 11:00
+T-0007,Customer picked up,2026-03-16 13:00
+T-0008,Bike dropped off,2026-03-12 09:00
+T-0008,Estimate given,2026-03-12 11:00
+T-0008,Repair done,2026-03-17 11:00
+T-0008,Customer picked up,2026-03-17 13:00
+T-0009,Bike dropped off,2026-03-13 09:00
+T-0009,Estimate given,2026-03-13 11:00
+T-0009,Repair done,2026-03-18 11:00
+T-0009,Customer picked up,2026-03-18 13:00
+T-0010,Bike dropped off,2026-03-16 09:00
+T-0010,Estimate given,2026-03-16 11:00
+T-0010,Repair done,2026-03-19 11:00
+T-0010,Estimate given,2026-03-19 13:00
+T-0010,Repair done,2026-03-24 13:00
+T-0010,Customer picked up,2026-03-24 15:00
+T-0011,Bike dropped off,2026-03-17 09:00
+T-0011,Estimate given,2026-03-17 11:00
+T-0011,Repair done,2026-03-20 11:00
+T-0011,Customer picked up,2026-03-20 13:00
+T-0012,Bike dropped off,2026-03-18 09:00
+T-0012,Estimate given,2026-03-18 11:00
+T-0012,Repair done,2026-03-23 11:00
+T-0012,Customer picked up,2026-03-23 13:00
+T-0013,Bike dropped off,2026-03-19 09:00
+T-0013,Repair done,2026-03-24 09:00
+T-0013,Customer picked up,2026-03-24 11:00
+T-0014,Bike dropped off,2026-03-20 09:00
+T-0014,Estimate given,2026-03-20 11:00
+T-0014,Repair done,2026-03-25 11:00
+T-0014,Customer picked up,2026-03-25 13:00
+T-0015,Bike dropped off,2026-03-23 09:00
+T-0015,Estimate given,2026-03-23 11:00
+T-0015,Repair done,2026-03-26 11:00
+T-0015,Customer picked up,2026-03-26 13:00
+T-0016,Bike dropped off,2026-03-24 09:00
+T-0016,Estimate given,2026-03-24 11:00
+T-0016,Repair done,2026-03-27 11:00
+T-0016,Customer picked up,2026-03-27 13:00
+T-0017,Bike dropped off,2026-03-25 09:00
+T-0017,Estimate given,2026-03-25 11:00
+T-0018,Bike dropped off,2026-03-26 09:00
+T-0018,Estimate given,2026-03-26 11:00
+T-0018,Repair done,2026-03-31 11:00
+T-0018,Customer picked up,2026-03-31 13:00
+T-0019,Bike dropped off,2026-03-27 09:00
+T-0019,Estimate given,2026-03-27 11:00
+T-0019,Repair done,2026-04-01 11:00
+T-0019,Customer picked up,2026-04-01 13:00
+T-0020,Bike dropped off,2026-03-30 09:00
+T-0020,Estimate given,2026-03-30 11:00
+T-0020,Repair done,2026-04-02 11:00
+T-0020,Estimate given,2026-04-02 13:00
+T-0020,Repair done,2026-04-07 13:00
+T-0020,Customer picked up,2026-04-07 15:00
+T-0021,Bike dropped off,2026-03-31 09:00
+T-0021,Estimate given,2026-03-31 11:00
+T-0021,Repair done,2026-04-03 11:00
+T-0021,Customer picked up,2026-04-03 13:00
+T-0022,Bike dropped off,2026-04-01 09:00
+T-0022,Estimate given,2026-04-01 11:00
+T-0022,Repair done,2026-04-06 11:00
+T-0022,Customer picked up,2026-04-06 13:00
+T-0023,Bike dropped off,2026-04-02 09:00
+T-0023,Estimate given,2026-04-02 11:00
+T-0023,Repair done,2026-04-07 11:00
+T-0023,Customer picked up,2026-04-07 13:00
+T-0024,Bike dropped off,2026-04-03 09:00
+T-0024,Estimate given,2026-04-03 11:00
+T-0024,Repair done,2026-04-08 11:00
+T-0024,Customer picked up,2026-04-08 13:00
+T-0025,Bike dropped off,2026-04-06 09:00
+T-0025,Estimate given,2026-04-06 11:00
+T-0025,Repair done,2026-04-09 11:00
+T-0025,Customer picked up,2026-04-09 13:00
+T-0026,Bike dropped off,2026-04-07 09:00
+T-0026,Repair done,2026-04-10 09:00
+T-0026,Customer picked up,2026-04-10 11:00
+T-0027,Bike dropped off,2026-04-08 09:00
+T-0027,Estimate given,2026-04-08 11:00
+T-0027,Repair done,2026-04-13 11:00
+T-0027,Customer picked up,2026-04-13 13:00
+T-0028,Bike dropped off,2026-04-09 09:00
+T-0028,Estimate given,2026-04-09 11:00
+T-0028,Repair done,2026-04-14 11:00
+T-0028,Customer picked up,2026-04-14 13:00
+T-0029,Bike dropped off,2026-04-10 09:00
+T-0029,Estimate given,2026-04-10 11:00
+T-0029,Repair done,2026-04-15 11:00
+T-0029,Customer picked up,2026-04-15 13:00
+T-0030,Bike dropped off,2026-04-13 09:00
+T-0030,Estimate given,2026-04-13 11:00
+T-0030,Repair done,2026-04-16 11:00
+T-0030,Estimate given,2026-04-16 13:00
+T-0030,Repair done,2026-04-21 13:00
+T-0030,Customer picked up,2026-04-21 15:00
+T-0031,Bike dropped off,2026-04-14 09:00
+T-0031,Estimate given,2026-04-14 11:00
+T-0031,Repair done,2026-04-17 11:00
+T-0031,Customer picked up,2026-04-17 13:00
+T-0032,Bike dropped off,2026-04-15 09:00
+T-0032,Estimate given,2026-04-15 11:00
+T-0032,Repair done,2026-04-20 11:00
+T-0032,Customer picked up,2026-04-20 13:00
+T-0033,Bike dropped off,2026-04-16 09:00
+T-0033,Estimate given,2026-04-16 11:00
+T-0033,Repair done,2026-04-21 11:00
+T-0033,Customer picked up,2026-04-21 13:00
+T-0034,Bike dropped off,2026-04-17 09:00
+T-0034,Estimate given,2026-04-17 11:00
+T-0035,Bike dropped off,2026-04-20 09:00
+T-0035,Estimate given,2026-04-20 11:00
+T-0035,Repair done,2026-04-23 11:00
+T-0035,Customer picked up,2026-04-23 13:00
+T-0036,Bike dropped off,2026-04-21 09:00
+T-0036,Estimate given,2026-04-21 11:00
+T-0036,Repair done,2026-04-24 11:00
+T-0036,Customer picked up,2026-04-24 13:00
+T-0037,Bike dropped off,2026-04-22 09:00
+T-0037,Estimate given,2026-04-22 11:00
+T-0037,Repair done,2026-04-27 11:00
+T-0037,Customer picked up,2026-04-27 13:00
+T-0038,Bike dropped off,2026-04-23 09:00
+T-0038,Estimate given,2026-04-23 11:00
+T-0038,Repair done,2026-04-28 11:00
+T-0038,Customer picked up,2026-04-28 13:00
+T-0039,Bike dropped off,2026-04-24 09:00
+T-0039,Repair done,2026-04-29 09:00
+T-0039,Customer picked up,2026-04-29 11:00
+T-0040,Bike dropped off,2026-04-27 09:00
+T-0040,Estimate given,2026-04-27 11:00
+T-0040,Repair done,2026-04-30 11:00
+T-0040,Estimate given,2026-04-30 13:00
+T-0040,Repair done,2026-05-05 13:00
+T-0040,Customer picked up,2026-05-05 15:00
+T-0041,Bike dropped off,2026-04-28 09:00
+T-0041,Estimate given,2026-04-28 11:00
+T-0041,Repair done,2026-05-01 11:00
+T-0041,Customer picked up,2026-05-01 13:00
+T-0042,Bike dropped off,2026-04-29 09:00
+T-0042,Estimate given,2026-04-29 11:00
+T-0042,Repair done,2026-05-04 11:00
+T-0042,Customer picked up,2026-05-04 13:00
+T-0043,Bike dropped off,2026-04-30 09:00
+T-0043,Estimate given,2026-04-30 11:00
+T-0043,Repair done,2026-05-05 11:00
+T-0043,Customer picked up,2026-05-05 13:00
+T-0044,Bike dropped off,2026-05-01 09:00
+T-0044,Estimate given,2026-05-01 11:00
+T-0044,Repair done,2026-05-06 11:00
+T-0044,Customer picked up,2026-05-06 13:00
+T-0045,Bike dropped off,2026-05-04 09:00
+T-0045,Estimate given,2026-05-04 11:00
+T-0045,Repair done,2026-05-07 11:00
+T-0045,Customer picked up,2026-05-07 13:00
+T-0046,Bike dropped off,2026-05-05 09:00
+T-0046,Estimate given,2026-05-05 11:00
+T-0046,Repair done,2026-05-08 11:00
+T-0046,Customer picked up,2026-05-08 13:00
+T-0047,Bike dropped off,2026-05-06 09:00
+T-0047,Estimate given,2026-05-06 11:00
+T-0047,Repair done,2026-05-11 11:00
+T-0047,Customer picked up,2026-05-11 13:00
+T-0048,Bike dropped off,2026-05-07 09:00
+T-0048,Estimate given,2026-05-07 11:00
+T-0048,Repair done,2026-05-12 11:00
+T-0048,Customer picked up,2026-05-12 13:00
+T-0049,Bike dropped off,2026-05-08 09:00
+T-0049,Estimate given,2026-05-08 11:00
+T-0049,Repair done,2026-05-13 11:00
+T-0049,Customer picked up,2026-05-13 13:00
+T-0050,Bike dropped off,2026-05-11 09:00
+T-0050,Estimate given,2026-05-11 11:00
+T-0050,Repair done,2026-05-14 11:00
+T-0050,Estimate given,2026-05-14 13:00
+T-0050,Repair done,2026-05-19 13:00
+T-0050,Customer picked up,2026-05-19 15:00
+T-0051,Bike dropped off,2026-05-12 09:00
+T-0051,Estimate given,2026-05-12 11:00
+T-0052,Bike dropped off,2026-05-13 09:00
+T-0052,Repair done,2026-05-18 09:00
+T-0052,Customer picked up,2026-05-18 11:00
+T-0053,Bike dropped off,2026-05-14 09:00
+T-0053,Estimate given,2026-05-14 11:00
+T-0053,Repair done,2026-05-19 11:00
+T-0053,Customer picked up,2026-05-19 13:00
+T-0054,Bike dropped off,2026-05-15 09:00
+T-0054,Estimate given,2026-05-15 11:00
+T-0054,Repair done,2026-05-20 11:00
+T-0054,Customer picked up,2026-05-20 13:00
+T-0055,Bike dropped off,2026-05-18 09:00
+T-0055,Estimate given,2026-05-18 11:00
+T-0055,Repair done,2026-05-21 11:00
+T-0055,Customer picked up,2026-05-21 13:00
+T-0056,Bike dropped off,2026-05-19 09:00
+T-0056,Estimate given,2026-05-19 11:00
+T-0056,Repair done,2026-05-22 11:00
+T-0056,Customer picked up,2026-05-22 13:00
+T-0057,Bike dropped off,2026-05-20 09:00
+T-0057,Estimate given,2026-05-20 11:00
+T-0057,Repair done,2026-05-25 11:00
+T-0057,Customer picked up,2026-05-25 13:00
+T-0058,Bike dropped off,2026-05-21 09:00
+T-0058,Estimate given,2026-05-21 11:00
+T-0058,Repair done,2026-05-26 11:00
+T-0058,Customer picked up,2026-05-26 13:00
+T-0059,Bike dropped off,2026-05-22 09:00
+T-0059,Estimate given,2026-05-22 11:00
+T-0059,Repair done,2026-05-27 11:00
+T-0059,Customer picked up,2026-05-27 13:00
+T-0060,Bike dropped off,2026-05-25 09:00
+T-0060,Estimate given,2026-05-25 11:00
+T-0060,Repair done,2026-05-28 11:00
+T-0060,Estimate given,2026-05-28 13:00
+T-0060,Repair done,2026-06-02 13:00
+T-0060,Customer picked up,2026-06-02 15:00
+T-0061,Bike dropped off,2026-05-26 09:00
+T-0061,Estimate given,2026-05-26 11:00
+T-0061,Repair done,2026-05-29 11:00
+T-0061,Customer picked up,2026-05-29 13:00
+T-0062,Bike dropped off,2026-05-27 09:00
+T-0062,Estimate given,2026-05-27 11:00
+T-0062,Repair done,2026-06-01 11:00
+T-0062,Customer picked up,2026-06-01 13:00
+T-0063,Bike dropped off,2026-05-28 09:00
+T-0063,Estimate given,2026-05-28 11:00
+T-0063,Repair done,2026-06-02 11:00
+T-0063,Customer picked up,2026-06-02 13:00
+T-0064,Bike dropped off,2026-05-29 09:00
+T-0064,Estimate given,2026-05-29 11:00
+T-0064,Repair done,2026-06-03 11:00
+T-0064,Customer picked up,2026-06-03 13:00
+T-0065,Bike dropped off,2026-06-01 09:00
+T-0065,Repair done,2026-06-04 09:00
+T-0065,Customer picked up,2026-06-04 11:00
+T-0066,Bike dropped off,2026-06-02 09:00
+T-0066,Estimate given,2026-06-02 11:00
+T-0066,Repair done,2026-06-05 11:00
+T-0066,Customer picked up,2026-06-05 13:00
+T-0067,Bike dropped off,2026-06-03 09:00
+T-0067,Estimate given,2026-06-03 11:00
+T-0067,Repair done,2026-06-08 11:00
+T-0067,Customer picked up,2026-06-08 13:00
+T-0068,Bike dropped off,2026-06-04 09:00
+T-0068,Estimate given,2026-06-04 11:00
+T-0069,Bike dropped off,2026-06-05 09:00
+T-0069,Estimate given,2026-06-05 11:00
+T-0069,Repair done,2026-06-10 11:00
+T-0069,Customer picked up,2026-06-10 13:00
+T-0070,Bike dropped off,2026-06-08 09:00
+T-0070,Estimate given,2026-06-08 11:00
+T-0070,Repair done,2026-06-11 11:00
+T-0070,Estimate given,2026-06-11 13:00
+T-0070,Repair done,2026-06-16 13:00
+T-0070,Customer picked up,2026-06-16 15:00
+T-0071,Bike dropped off,2026-06-09 09:00
+T-0071,Estimate given,2026-06-09 11:00
+T-0071,Repair done,2026-06-12 11:00
+T-0071,Customer picked up,2026-06-12 13:00
+T-0072,Bike dropped off,2026-06-10 09:00
+T-0072,Estimate given,2026-06-10 11:00
+T-0072,Repair done,2026-06-15 11:00
+T-0072,Customer picked up,2026-06-15 13:00
+T-0073,Bike dropped off,2026-06-11 09:00
+T-0073,Estimate given,2026-06-11 11:00
+T-0073,Repair done,2026-06-16 11:00
+T-0073,Customer picked up,2026-06-16 13:00
+T-0074,Bike dropped off,2026-06-12 09:00
+T-0074,Estimate given,2026-06-12 11:00
+T-0074,Repair done,2026-06-17 11:00
+T-0074,Customer picked up,2026-06-17 13:00
+T-0075,Bike dropped off,2026-06-15 09:00
+T-0075,Estimate given,2026-06-15 11:00
+T-0075,Repair done,2026-06-18 11:00
+T-0075,Customer picked up,2026-06-18 13:00
+T-0076,Bike dropped off,2026-06-16 09:00
+T-0076,Estimate given,2026-06-16 11:00
+T-0076,Repair done,2026-06-19 11:00
+T-0076,Customer picked up,2026-06-19 13:00
+T-0077,Bike dropped off,2026-06-17 09:00
+T-0077,Estimate given,2026-06-17 11:00
+T-0077,Repair done,2026-06-22 11:00
+T-0077,Customer picked up,2026-06-22 13:00
+T-0078,Bike dropped off,2026-06-18 09:00
+T-0078,Repair done,2026-06-23 09:00
+T-0078,Customer picked up,2026-06-23 11:00
+T-0079,Bike dropped off,2026-06-19 09:00
+T-0079,Estimate given,2026-06-19 11:00
+T-0079,Repair done,2026-06-24 11:00
+T-0079,Customer picked up,2026-06-24 13:00
+T-0080,Bike dropped off,2026-06-22 09:00
+T-0080,Estimate given,2026-06-22 11:00
+T-0080,Repair done,2026-06-25 11:00
+T-0080,Estimate given,2026-06-25 13:00
+T-0080,Repair done,2026-06-30 13:00
+T-0080,Customer picked up,2026-06-30 15:00
+T-0081,Bike dropped off,2026-06-23 09:00
+T-0081,Estimate given,2026-06-23 11:00
+T-0081,Repair done,2026-06-26 11:00
+T-0081,Customer picked up,2026-06-26 13:00
+T-0082,Bike dropped off,2026-06-24 09:00
+T-0082,Estimate given,2026-06-24 11:00
+T-0082,Repair done,2026-06-29 11:00
+T-0082,Customer picked up,2026-06-29 13:00
+T-0083,Bike dropped off,2026-06-25 09:00
+T-0083,Estimate given,2026-06-25 11:00
+T-0083,Repair done,2026-06-30 11:00
+T-0083,Customer picked up,2026-06-30 13:00
+T-0084,Bike dropped off,2026-06-26 09:00
+T-0084,Estimate given,2026-06-26 11:00
+T-0084,Repair done,2026-07-01 11:00
+T-0084,Customer picked up,2026-07-01 13:00
+T-0085,Bike dropped off,2026-06-29 09:00
+T-0085,Estimate given,2026-06-29 11:00
+T-0086,Bike dropped off,2026-06-30 09:00
+T-0086,Estimate given,2026-06-30 11:00
+T-0086,Repair done,2026-07-03 11:00
+T-0086,Customer picked up,2026-07-03 13:00
+T-0087,Bike dropped off,2026-07-01 09:00
+T-0087,Estimate given,2026-07-01 11:00
+T-0087,Repair done,2026-07-06 11:00
+T-0087,Customer picked up,2026-07-06 13:00
+T-0088,Bike dropped off,2026-07-02 09:00
+T-0088,Estimate given,2026-07-02 11:00
+T-0088,Repair done,2026-07-07 11:00
+T-0088,Customer picked up,2026-07-07 13:00
+T-0089,Bike dropped off,2026-07-03 09:00
+T-0089,Estimate given,2026-07-03 11:00
+T-0089,Repair done,2026-07-08 11:00
+T-0089,Customer picked up,2026-07-08 13:00
+T-0090,Bike dropped off,2026-07-06 09:00
+T-0090,Estimate given,2026-07-06 11:00
+T-0090,Repair done,2026-07-09 11:00
+T-0090,Estimate given,2026-07-09 13:00
+T-0090,Repair done,2026-07-14 13:00
+T-0090,Customer picked up,2026-07-14 15:00
+T-0091,Bike dropped off,2026-07-07 09:00
+T-0091,Repair done,2026-07-10 09:00
+T-0091,Customer picked up,2026-07-10 11:00
+T-0092,Bike dropped off,2026-07-08 09:00
+T-0092,Estimate given,2026-07-08 11:00
+T-0092,Repair done,2026-07-13 11:00
+T-0092,Customer picked up,2026-07-13 13:00
+T-0093,Bike dropped off,2026-07-09 09:00
+T-0093,Estimate given,2026-07-09 11:00
+T-0093,Repair done,2026-07-14 11:00
+T-0093,Customer picked up,2026-07-14 13:00
+T-0094,Bike dropped off,2026-07-10 09:00
+T-0094,Estimate given,2026-07-10 11:00
+T-0094,Repair done,2026-07-15 11:00
+T-0094,Customer picked up,2026-07-15 13:00
+T-0095,Bike dropped off,2026-07-13 09:00
+T-0095,Estimate given,2026-07-13 11:00
+T-0095,Repair done,2026-07-16 11:00
+T-0095,Customer picked up,2026-07-16 13:00
+T-0096,Bike dropped off,2026-07-14 09:00
+T-0096,Estimate given,2026-07-14 11:00
+T-0096,Repair done,2026-07-17 11:00
+T-0096,Customer picked up,2026-07-17 13:00
+T-0097,Bike dropped off,2026-07-15 09:00
+T-0097,Estimate given,2026-07-15 11:00
+T-0097,Repair done,2026-07-20 11:00
+T-0097,Customer picked up,2026-07-20 13:00
+T-0098,Bike dropped off,2026-07-16 09:00
+T-0098,Estimate given,2026-07-16 11:00
+T-0098,Repair done,2026-07-21 11:00
+T-0098,Customer picked up,2026-07-21 13:00
+T-0099,Bike dropped off,2026-07-17 09:00
+T-0099,Estimate given,2026-07-17 11:00
+T-0099,Repair done,2026-07-22 11:00
+T-0099,Customer picked up,2026-07-22 13:00
+T-0100,Bike dropped off,2026-07-20 09:00
+T-0100,Estimate given,2026-07-20 11:00
+T-0100,Repair done,2026-07-23 11:00
+T-0100,Estimate given,2026-07-23 13:00
+T-0100,Repair done,2026-07-28 13:00
+T-0100,Customer picked up,2026-07-28 15:00
+T-0101,Bike dropped off,2026-07-21 09:00
+T-0101,Estimate given,2026-07-21 11:00
+T-0101,Repair done,2026-07-24 11:00
+T-0101,Customer picked up,2026-07-24 13:00
+T-0102,Bike dropped off,2026-07-22 09:00
+T-0102,Estimate given,2026-07-22 11:00
+T-0103,Bike dropped off,2026-07-23 09:00
+T-0103,Estimate given,2026-07-23 11:00
+T-0103,Repair done,2026-07-28 11:00
+T-0103,Customer picked up,2026-07-28 13:00
+T-0104,Bike dropped off,2026-07-24 09:00
+T-0104,Repair done,2026-07-29 09:00
+T-0104,Customer picked up,2026-07-29 11:00
+T-0105,Bike dropped off,2026-07-27 09:00
+T-0105,Estimate given,2026-07-27 11:00
+T-0105,Repair done,2026-07-30 11:00
+T-0105,Customer picked up,2026-07-30 13:00
+T-0106,Bike dropped off,2026-07-28 09:00
+T-0106,Estimate given,2026-07-28 11:00
+T-0106,Repair done,2026-07-31 11:00
+T-0106,Customer picked up,2026-07-31 13:00
+T-0107,Bike dropped off,2026-07-29 09:00
+T-0107,Estimate given,2026-07-29 11:00
+T-0107,Repair done,2026-08-03 11:00
+T-0107,Customer picked up,2026-08-03 13:00
+T-0108,Bike dropped off,2026-07-30 09:00
+T-0108,Estimate given,2026-07-30 11:00
+T-0108,Repair done,2026-08-04 11:00
+T-0108,Customer picked up,2026-08-04 13:00
+T-0109,Bike dropped off,2026-07-31 09:00
+T-0109,Estimate given,2026-07-31 11:00
+T-0109,Repair done,2026-08-05 11:00
+T-0109,Customer picked up,2026-08-05 13:00
+T-0110,Bike dropped off,2026-08-03 09:00
+T-0110,Estimate given,2026-08-03 11:00
+T-0110,Repair done,2026-08-06 11:00
+T-0110,Estimate given,2026-08-06 13:00
+T-0110,Repair done,2026-08-11 13:00
+T-0110,Customer picked up,2026-08-11 15:00
+T-0111,Bike dropped off,2026-08-04 09:00
+T-0111,Estimate given,2026-08-04 11:00
+T-0111,Repair done,2026-08-07 11:00
+T-0111,Customer picked up,2026-08-07 13:00
+T-0112,Bike dropped off,2026-08-05 09:00
+T-0112,Estimate given,2026-08-05 11:00
+T-0112,Repair done,2026-08-10 11:00
+T-0112,Customer picked up,2026-08-10 13:00
+T-0113,Bike dropped off,2026-08-06 09:00
+T-0113,Estimate given,2026-08-06 11:00
+T-0113,Repair done,2026-08-11 11:00
+T-0113,Customer picked up,2026-08-11 13:00
+T-0114,Bike dropped off,2026-08-07 09:00
+T-0114,Estimate given,2026-08-07 11:00
+T-0114,Repair done,2026-08-12 11:00
+T-0114,Customer picked up,2026-08-12 13:00
+T-0115,Bike dropped off,2026-08-10 09:00
+T-0115,Estimate given,2026-08-10 11:00
+T-0115,Repair done,2026-08-13 11:00
+T-0115,Customer picked up,2026-08-13 13:00
+T-0116,Bike dropped off,2026-08-11 09:00
+T-0116,Estimate given,2026-08-11 11:00
+T-0116,Repair done,2026-08-14 11:00
+T-0116,Customer picked up,2026-08-14 13:00
+T-0117,Bike dropped off,2026-08-12 09:00
+T-0117,Repair done,2026-08-17 09:00
+T-0117,Customer picked up,2026-08-17 11:00
+T-0118,Bike dropped off,2026-08-13 09:00
+T-0118,Estimate given,2026-08-13 11:00
+T-0118,Repair done,2026-08-18 11:00
+T-0118,Customer picked up,2026-08-18 13:00
+T-0119,Bike dropped off,2026-08-14 09:00
+T-0119,Estimate given,2026-08-14 11:00
+T-0120,Bike dropped off,2026-08-17 09:00
+T-0120,Estimate given,2026-08-17 11:00
+T-0120,Repair done,2026-08-20 11:00
+T-0120,Estimate given,2026-08-20 13:00
+T-0120,Repair done,2026-08-25 13:00
+T-0120,Customer picked up,2026-08-25 15:00
+T-0121,Bike dropped off,2026-08-18 09:00
+T-0121,Estimate given,2026-08-18 11:00
+T-0121,Repair done,2026-08-21 11:00
+T-0121,Customer picked up,2026-08-21 13:00
+T-0122,Bike dropped off,2026-08-19 09:00
+T-0122,Estimate given,2026-08-19 11:00
+T-0122,Repair done,2026-08-24 11:00
+T-0122,Customer picked up,2026-08-24 13:00
+T-0123,Bike dropped off,2026-08-20 09:00
+T-0123,Estimate given,2026-08-20 11:00
+T-0123,Repair done,2026-08-25 11:00
+T-0123,Customer picked up,2026-08-25 13:00
+T-0124,Bike dropped off,2026-08-21 09:00
+T-0124,Estimate given,2026-08-21 11:00
+T-0124,Repair done,2026-08-26 11:00
+T-0124,Customer picked up,2026-08-26 13:00
+T-0125,Bike dropped off,2026-08-24 09:00
+T-0125,Estimate given,2026-08-24 11:00
+T-0125,Repair done,2026-08-27 11:00
+T-0125,Customer picked up,2026-08-27 13:00
+T-0126,Bike dropped off,2026-08-25 09:00
+T-0126,Estimate given,2026-08-25 11:00
+T-0126,Repair done,2026-08-28 11:00
+T-0126,Customer picked up,2026-08-28 13:00
+T-0127,Bike dropped off,2026-08-26 09:00
+T-0127,Estimate given,2026-08-26 11:00
+T-0127,Repair done,2026-08-31 11:00
+T-0127,Customer picked up,2026-08-31 13:00
+T-0128,Bike dropped off,2026-08-27 09:00
+T-0128,Estimate given,2026-08-27 11:00
+T-0128,Repair done,2026-09-01 11:00
+T-0128,Customer picked up,2026-09-01 13:00
+T-0129,Bike dropped off,2026-08-28 09:00
+T-0129,Estimate given,2026-08-28 11:00
+T-0129,Repair done,2026-09-02 11:00
+T-0129,Customer picked up,2026-09-02 13:00
+T-0130,Bike dropped off,2026-08-31 09:00
+T-0130,Estimate given,2026-08-31 11:00
+T-0130,Repair done,2026-09-03 11:00
+T-0130,Estimate given,2026-09-03 13:00
+T-0130,Repair done,2026-09-08 13:00
+T-0130,Customer picked up,2026-09-08 15:00
+T-0131,Bike dropped off,2026-09-01 09:00
+T-0131,Estimate given,2026-09-01 11:00
+T-0131,Repair done,2026-09-04 11:00
+T-0131,Customer picked up,2026-09-04 13:00
+T-0132,Bike dropped off,2026-09-02 09:00
+T-0132,Estimate given,2026-09-02 11:00
+T-0132,Repair done,2026-09-07 11:00
+T-0132,Customer picked up,2026-09-07 13:00
+T-0133,Bike dropped off,2026-09-03 09:00
+T-0133,Estimate given,2026-09-03 11:00
+T-0133,Repair done,2026-09-08 11:00
+T-0133,Customer picked up,2026-09-08 13:00
+T-0134,Bike dropped off,2026-09-04 09:00
+T-0134,Estimate given,2026-09-04 11:00
+T-0134,Repair done,2026-09-09 11:00
+T-0134,Customer picked up,2026-09-09 13:00
+T-0135,Bike dropped off,2026-09-07 09:00
+T-0135,Estimate given,2026-09-07 11:00
+T-0135,Repair done,2026-09-10 11:00
+T-0135,Customer picked up,2026-09-10 13:00
+T-0136,Bike dropped off,2026-09-08 09:00
+T-0136,Estimate given,2026-09-08 11:00
+T-0137,Bike dropped off,2026-09-09 09:00
+T-0137,Estimate given,2026-09-09 11:00
+T-0137,Repair done,2026-09-14 11:00
+T-0137,Customer picked up,2026-09-14 13:00
+T-0138,Bike dropped off,2026-09-10 09:00
+T-0138,Estimate given,2026-09-10 11:00
+T-0138,Repair done,2026-09-15 11:00
+T-0138,Customer picked up,2026-09-15 13:00
+T-0139,Bike dropped off,2026-09-11 09:00
+T-0139,Estimate given,2026-09-11 11:00
+T-0139,Repair done,2026-09-16 11:00
+T-0139,Customer picked up,2026-09-16 13:00
