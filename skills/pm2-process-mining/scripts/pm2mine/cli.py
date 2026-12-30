@@ -1,8 +1,7 @@
 """Command line entry points.
 
-The skill drives the analysis through these commands rather than by writing
-pandas at the keyboard. That is the whole point of the split: the numbers come
-out the same way every month because the same code produces them.
+The skill runs the analysis through these commands instead of writing new pandas
+code each time, so next month's numbers are calculated the same way.
 """
 
 from __future__ import annotations
@@ -12,9 +11,16 @@ import sys
 from pathlib import Path
 
 from pm2mine.analysis import run
-from pm2mine.config import ConfigError, load_config, validate_config
+from pm2mine.config import (
+    ConfigError,
+    load_config,
+    read_raw,
+    use_export,
+    validate_config,
+)
 from pm2mine.profile import assess_readiness, profile_file
 from pm2mine.report import build_report
+from pm2mine.tables import DataError
 
 OK = 0
 PROBLEM = 1
@@ -54,17 +60,19 @@ def _print_profile(profile, readiness) -> None:
 
 
 def command_profile(args) -> int:
-    profile = profile_file(args.path, sheet=args.sheet, encoding=args.encoding)
+    profile = profile_file(
+        args.path,
+        sheet=args.sheet,
+        encoding=args.encoding,
+        case_column=args.case_column,
+    )
     readiness = assess_readiness(profile)
     _print_profile(profile, readiness)
     return OK if readiness.ok else PROBLEM
 
 
 def command_validate(args) -> int:
-    import yaml
-
-    raw = yaml.safe_load(Path(args.config).read_text(encoding="utf-8")) or {}
-    result = validate_config(raw)
+    result = validate_config(read_raw(args.config))
 
     for issue in result.errors:
         print(f"error   {issue}")
@@ -79,11 +87,9 @@ def command_validate(args) -> int:
 
 
 def command_analyse(args) -> int:
-    try:
-        config = load_config(args.config)
-    except ConfigError as error:
-        print(error, file=sys.stderr)
-        return PROBLEM
+    config = load_config(args.config)
+    if args.data:
+        config = use_export(config, args.data)
 
     analysis = run(config)
     report = build_report(analysis)
@@ -102,12 +108,7 @@ def command_analyse(args) -> int:
 def command_generate(args) -> int:
     from pm2mine.generate import generate_skill
 
-    try:
-        config = load_config(args.config)
-    except ConfigError as error:
-        print(error, file=sys.stderr)
-        return PROBLEM
-
+    config = load_config(args.config)
     written = generate_skill(config, args.out, config_path=args.config)
     print(f"Wrote a skill for '{config.process.name}' to {written}")
     print("Install it by copying that folder into your skills directory.")
@@ -127,6 +128,10 @@ def build_parser() -> argparse.ArgumentParser:
     profile.add_argument("path")
     profile.add_argument("--sheet", default=None)
     profile.add_argument("--encoding", default="utf-8")
+    profile.add_argument(
+        "--case-column", default=None,
+        help="the column that identifies one case, if the guess is wrong",
+    )
     profile.set_defaults(handler=command_profile)
 
     validate = commands.add_parser(
@@ -140,6 +145,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     analyse.add_argument("config")
     analyse.add_argument("--out", default=None, help="where to write the report")
+    analyse.add_argument(
+        "--data", default=None, help="use this export instead of source.path"
+    )
     analyse.set_defaults(handler=command_analyse)
 
     generate = commands.add_parser(
@@ -157,8 +165,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.handler(args)
-    except FileNotFoundError as missing:
-        print(str(missing), file=sys.stderr)
+    except (ConfigError, DataError, FileNotFoundError) as problem:
+        print(problem, file=sys.stderr)
         return PROBLEM
 
 

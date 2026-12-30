@@ -1,9 +1,8 @@
 """Measure how long something took, in the hours a business actually works.
 
-Wall-clock arithmetic on a Monday-to-Friday operation reports weekends as delay,
-which inflates every duration and points at a problem nobody can fix. The
-default here is business time. Wall clock stays available for processes that
-genuinely run around the clock.
+Counting every hour would report nights and weekends as delay in a business that
+is closed then, so the default is business time. Wall clock is there for work that
+runs around the clock.
 """
 
 from __future__ import annotations
@@ -55,6 +54,17 @@ class WorkCalendar:
         )
 
     @property
+    def crosses_midnight(self) -> bool:
+        return self.closes <= self.opens
+
+    def _shift(self, day: date) -> tuple[datetime, datetime]:
+        """When the shift that starts on `day` opens and closes."""
+        closing_day = day + timedelta(days=1) if self.crosses_midnight else day
+        return datetime.combine(day, self.opens), datetime.combine(
+            closing_day, self.closes
+        )
+
+    @property
     def opens(self) -> time:
         return time.fromisoformat(self.working_hours[0])
 
@@ -67,9 +77,11 @@ class WorkCalendar:
         if self.basis == "wall_clock":
             return HOURS_IN_A_FULL_DAY
         opens, closes = self.opens, self.closes
-        return (
-            (closes.hour * 60 + closes.minute) - (opens.hour * 60 + opens.minute)
-        ) / 60
+        minutes = (closes.hour * 60 + closes.minute) - (
+            opens.hour * 60 + opens.minute
+        )
+        # A shift from 22:00 to 06:00 comes out as -16 hours before this.
+        return (minutes % (24 * 60)) / 60
 
     @property
     def _holiday_dates(self) -> set[date]:
@@ -108,18 +120,34 @@ class WorkCalendar:
         if self.granularity == "day":
             return self.working_days_between(start, end) * self.hours_per_day
 
-        opens, closes = self.opens, self.closes
         holidays = self._holiday_dates
         seconds = 0.0
-        day = start.date()
+        # Start a day early, because a night shift that began yesterday may
+        # still be running. A shift belongs to the day it starts on.
+        day = start.date() - timedelta(days=1)
         while day <= end.date():
             if DAY_NAMES[day.weekday()] in self.working_days and day not in holidays:
-                begins = max(start, datetime.combine(day, opens))
-                finishes = min(end, datetime.combine(day, closes))
+                shift_opens, shift_closes = self._shift(day)
+                begins = max(start, shift_opens)
+                finishes = min(end, shift_closes)
                 if finishes > begins:
                     seconds += (finishes - begins).total_seconds()
             day += timedelta(days=1)
         return seconds / 3600
+
+    def is_open(self, moment) -> bool:
+        """Whether `moment` falls inside working time, both ends included."""
+        moment = _as_naive(moment)
+        if moment is None or self.basis == "wall_clock":
+            return True
+        if self.granularity == "day":
+            return self.is_working_day(moment.date())
+        for day in (moment.date() - timedelta(days=1), moment.date()):
+            if self.is_working_day(day):
+                opens, closes = self._shift(day)
+                if opens <= moment <= closes:
+                    return True
+        return False
 
     def duration_days(self, start, end) -> float:
         """The same gap expressed in working days."""

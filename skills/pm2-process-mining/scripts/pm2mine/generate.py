@@ -1,9 +1,8 @@
 """Write a skill tailored to one user's process.
 
-The generated package carries its own copy of the analysis modules. Nothing is
-imported from here, and nothing outside its folder can change what its numbers
-mean. The cost is that a copy never receives a fix made later; the benefit is
-that a report run next March matches one run today, which is the whole point.
+The generated skill carries its own copy of the analysis code, so its numbers are
+calculated the same way every month. The cost is that a copy never receives a
+fix made here later. Generate it again to get one.
 """
 
 from __future__ import annotations
@@ -13,11 +12,14 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+from pm2mine.config import read_raw
+
 VENDORED_MODULES = (
     "__init__.py",
     "analysis.py",
     "conformance.py",
     "config.py",
+    "dates.py",
     "discovery.py",
     "eventlog.py",
     "performance.py",
@@ -61,11 +63,11 @@ def _describe_flow(config) -> str:
     lines = []
     for step in config.normative.flow:
         if step.is_parallel:
-            text = " and ".join(step.activities) + " — in either order"
+            text = " and ".join(step.activities) + " (in either order)"
         else:
             text = step.activities[0]
         if step.optional:
-            text += " — optional"
+            text += " (optional)"
         lines.append(f"1. {text}")
     if config.normative.repeatable:
         lines.append("")
@@ -81,6 +83,11 @@ def _activity_bullets(config) -> str:
     return "\n".join(f"- {name}" for name in config.activities.canonical)
 
 
+def _next_morning(calendar) -> str:
+    opens, closes = calendar.working_hours
+    return " the next morning" if closes < opens else ""
+
+
 def _calendar_phrase(config) -> str:
     calendar = config.calendar
     if calendar.duration_basis == "wall_clock":
@@ -88,7 +95,8 @@ def _calendar_phrase(config) -> str:
     days = ", ".join(DAY_LABELS.get(day, day) for day in calendar.working_days)
     return (
         f"Work happens {days}, {calendar.working_hours[0]} to "
-        f"{calendar.working_hours[1]}. Time outside that is not counted as delay."
+        f"{calendar.working_hours[1]}{_next_morning(calendar)}. Time outside that is "
+        "not counted as delay."
     )
 
 
@@ -102,10 +110,11 @@ def _calendar_detail(config) -> str:
     days = ", ".join(DAY_LABELS.get(day, day) for day in calendar.working_days)
     detail = (
         f"Durations are counted in business time. Working days are {days}, "
-        f"{calendar.working_hours[0]} to {calendar.working_hours[1]}."
+        f"{calendar.working_hours[0]} to {calendar.working_hours[1]}"
+        f"{_next_morning(calendar)}."
     )
     if calendar.holidays:
-        detail += f" Holidays excluded: {', '.join(calendar.holidays)}."
+        detail += f" Holidays excluded: {', '.join(map(str, calendar.holidays))}."
     if config.timestamps.granularity == "day":
         detail += (
             " Timestamps are dated to the day, so durations come out in whole "
@@ -116,7 +125,7 @@ def _calendar_detail(config) -> str:
 
 def _incomplete_phrase(config) -> str:
     return {
-        "flag": "counted separately and kept out of the timing figures",
+        "flag": "counted separately and kept out of the timings and the flow check",
         "exclude": "left out of the analysis entirely",
         "include": "mixed in with the finished ones",
     }[config.cases.incomplete]
@@ -131,11 +140,11 @@ def _layout_phrase(config) -> str:
     return "one row per event, used as it is"
 
 
-def _description(config) -> str:
+def _description(config, source_path: str) -> str:
     name = _plain(config.process.name)
     text = (
-        f"Runs a repeatable process mining analysis of {name} from an export at "
-        f"{_plain(config.source.path)}. Use when there is a new {name} export to "
+        f"Runs a repeatable process mining analysis of {name} from an export named "
+        f"{_plain(Path(source_path).name)}. Use when there is a new {name} export to "
         "analyse, or when someone asks how long the work is taking, where it is "
         "getting stuck, what is being redone, or whether it follows the agreed "
         "steps. Produces a markdown findings report using settings fixed at "
@@ -144,14 +153,17 @@ def _description(config) -> str:
     return text[:MAX_DESCRIPTION_LENGTH]
 
 
-def _substitutions(config) -> dict[str, str]:
+def _substitutions(config, config_path) -> dict[str, str]:
+    # The path as it was typed. By now `config.source.path` may hold the full
+    # path on this computer, which means nothing inside a copied skill.
+    source_path = read_raw(config_path)["source"]["path"]
     return {
         "slug": slugify(config.process.name),
-        "description": _description(config),
+        "description": _description(config, source_path),
         "process_name": config.process.name,
         "process_description": (
             config.process.description
-            or "No longer description was given during intake."
+            or "No description was given when this skill was made."
         ),
         "generated_on": datetime.now().strftime("%Y-%m-%d"),
         "activity_bullets": _activity_bullets(config),
@@ -174,12 +186,12 @@ def _substitutions(config) -> dict[str, str]:
         "min_sample": str(config.analysis.min_sample_for_claim),
         "variant_coverage": f"{config.analysis.variant_coverage:.0%}",
         "conformance_backend": config.analysis.conformance_backend,
-        "source_path": config.source.path,
+        "source_path": source_path,
         "source_format": config.source.format,
         "layout": config.shape.layout,
         "layout_phrase": _layout_phrase(config),
         "case_column": config.shape.case_column,
-        "case_noun": config.shape.case_column.replace("_", " "),
+        "date_format": config.timestamps.format.replace("_", " "),
     }
 
 
@@ -202,29 +214,15 @@ def _vendor_modules(destination: Path) -> None:
         shutil.copyfile(PACKAGE_ROOT / name, package / name)
 
 
-def _write_config(config, destination: Path, config_path) -> None:
-    target = destination / "process_config.yaml"
-    if config_path and Path(config_path).exists():
-        # Copy the file the user actually wrote, comments and all.
-        shutil.copyfile(config_path, target)
-        return
-    import yaml
-
-    target.write_text(
-        yaml.safe_dump({"process": {"name": config.process.name}}, sort_keys=False),
-        encoding="utf-8",
-    )
-
-
-def generate_skill(config, destination, config_path=None) -> Path:
+def generate_skill(config, destination, config_path) -> Path:
     """Write a self-contained skill for this config, and return its folder."""
     if not TEMPLATE_ROOT.exists():
         raise FileNotFoundError(
-            f"Cannot find the skill templates at {TEMPLATE_ROOT}. They ship with "
-            "this repository and are needed to generate a skill."
+            f"Cannot find the skill templates at {TEMPLATE_ROOT}. Copy the "
+            "whole skill folder again to get them back."
         )
 
-    values = _substitutions(config)
+    values = _substitutions(config, config_path)
     folder = Path(destination) / values["slug"]
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -253,5 +251,6 @@ def generate_skill(config, destination, config_path=None) -> Path:
     )
 
     _vendor_modules(folder)
-    _write_config(config, folder, config_path)
+    # Copy the file the user wrote, comments and all.
+    shutil.copyfile(config_path, folder / "process_config.yaml")
     return folder

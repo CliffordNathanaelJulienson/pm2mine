@@ -189,3 +189,21 @@ def test_the_generated_skill_refuses_a_snapshot_the_same_way(tmp_path,
 
     assert result.returncode == 1
     assert "cannot be mined" in result.stdout.lower()
+
+
+def test_a_generated_skill_finds_next_months_export_beside_its_config(tmp_path):
+    source = Path("examples/invoice-approval")
+    config = source / "process_config.yaml"
+    folder = generate_skill(load_config(config), tmp_path / "out", config_path=config)
+    (folder / "invoices_2027.csv").write_text(
+        (source / "invoices_2026.csv").read_text(encoding="utf-8"), encoding="utf-8")
+
+    result = subprocess.run(
+        [sys.executable, str(folder / "scripts" / "run_analysis.py")],
+        capture_output=True, text=True, cwd=tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    assert str(Path.cwd()) not in (folder / "SKILL.md").read_text(encoding="utf-8")
+    assert "{{" not in (folder / "SKILL.md").read_text(encoding="utf-8")
+    assert "{{" not in (folder / "references" / "your-process.md").read_text(
+        encoding="utf-8")

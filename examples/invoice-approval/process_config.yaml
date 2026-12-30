@@ -1,0 +1,51 @@
+# An office example, with one row per invoice and a date for each step. The export
+# is made up. Approval takes four working days, every ninth invoice was paid with
+# no approval recorded, and a few are still unpaid.
+#
+# Run it with:
+#   python -m pm2mine analyse examples/invoice-approval/process_config.yaml --out findings.md
+
+process:
+  name: "Invoice approval"
+  description: "From receiving a supplier invoice to paying it"
+  config_version: 1
+
+source:
+  path: "invoices_*.csv"
+
+shape:
+  layout: wide
+  case_column: "invoice_no"
+  milestone_columns:
+    received_on: "Invoice received"
+    checked_on: "Invoice checked"
+    approved_on: "Payment approved"
+    paid_on: "Invoice paid"
+
+timestamps:
+  # The export writes 5 January as 05/01/2026.
+  format: day_first
+  granularity: day
+  semantics: completion
+  tie_break: normative_order
+
+activities:
+  canonical:
+    - "Invoice received"
+    - "Invoice checked"
+    - "Payment approved"
+    - "Invoice paid"
+
+calendar:
+  duration_basis: business
+  working_days: [mon, tue, wed, thu, fri]
+
+normative_flow:
+  - "Invoice received"
+  - "Invoice checked"
+  - "Payment approved"
+  - "Invoice paid"
+
+cases:
+  incomplete: flag
+  end_states: ["Invoice paid"]

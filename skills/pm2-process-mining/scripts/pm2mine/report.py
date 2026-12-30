@@ -1,18 +1,24 @@
 """Write the findings up as markdown.
 
-The report states counts and says where they came from. It does not decide what
-they mean: a long wait might be a queue, or might be the day somebody gets round
-to typing things in, and only the person who runs the shop can tell those apart.
-That is what the checklist near the end is for.
+The report gives counts and says where they came from. It does not decide what
+they mean. A long wait might be a queue, or it might be how long somebody took to
+type the update in, and only the people doing the work can say which. The
+checklist near the end asks them.
 """
 
 from __future__ import annotations
 
 import math
 from datetime import datetime
+from pathlib import Path
 
 MAX_EDGES_DRAWN = 20
 MAX_VARIANTS_LISTED = 8
+SEMANTICS_IN_WORDS = {
+    "start": "when the step started",
+    "completion": "when the step finished",
+    "recorded": "when somebody typed it in",
+}
 
 
 def _percent(value: float) -> str:
@@ -31,8 +37,8 @@ def _hours(value: float, calendar) -> str:
 
 def _thin(stat, floor: int) -> str:
     return (
-        f"Not enough cases to quote a number here — {stat.count} measured, and this "
-        f"report stays quiet below {floor}."
+        f"Not enough cases to give a number here. {stat.count} were measured, and "
+        f"the config asks for at least {floor}."
     )
 
 
@@ -74,12 +80,13 @@ def _scope(analysis) -> list[str]:
     when = (analysis.generated_at or datetime.now()).strftime("%Y-%m-%d")
 
     lines = [
-        f"# {config.process.name} — what the data shows",
+        f"# {config.process.name}: what the data shows",
         "",
-        f"Run on {when} from `{config.source.path}`.",
+        f"Run on {when} from `{Path(config.source.path).name}`.",
     ]
     if config.process.description:
-        lines.append(f"Process as described: {config.process.description}.")
+        described = config.process.description.rstrip(".")
+        lines.append(f"Process as described: {described}.")
 
     if log.event_count:
         first = log.events["timestamp"].min()
@@ -94,15 +101,15 @@ def _scope(analysis) -> list[str]:
     basis = (
         "business hours ("
         + ", ".join(day.capitalize() for day in calendar.working_days)
-        + f", {calendar.working_hours[0]}–{calendar.working_hours[1]})"
+        + f", {calendar.working_hours[0]} to {calendar.working_hours[1]})"
         if calendar.basis == "business"
         else "wall clock, including nights and weekends"
     )
     lines += [
         f"Durations are measured in {basis}.",
         "",
-        "These are counts taken from your export, not conclusions. The checklist "
-        "near the end lists the things only you can confirm.",
+        "These are counts taken from your export. The checklist near the end lists "
+        "what you should confirm before you act on them.",
         "",
     ]
     return lines
@@ -113,12 +120,12 @@ def _data_section(analysis) -> list[str]:
     lines = [
         "## What the data was",
         "",
-        f"- {quality.rows_read} rows read, {quality.events_kept} kept as events.",
+        f"- {quality.rows_read} rows read, giving {quality.events_kept} recorded steps.",
     ]
     if quality.milestones_not_reached:
         lines.append(
             f"- {quality.milestones_not_reached} milestone dates were blank. Those "
-            "steps had not happened yet, which is normal in a mid-flight export."
+            "steps had not happened yet, or nobody recorded them."
         )
     if quality.rows_dropped_by_config:
         lines.append(
@@ -128,7 +135,7 @@ def _data_section(analysis) -> list[str]:
     if quality.incomplete_cases:
         policy = analysis.config.cases.incomplete
         handled = {
-            "flag": "counted separately and kept out of the timing figures",
+            "flag": "counted separately and kept out of the timings and the flow check",
             "exclude": "left out of this report entirely",
             "include": "mixed in with the finished ones, as the config asks",
         }[policy]
@@ -160,7 +167,10 @@ def _flow_section(analysis) -> list[str]:
     common = discovery.covering(coverage)
     lines.append(
         f"{len(discovery.variants)} different paths were taken. "
-        f"{len(common)} of them cover {_percent(coverage)} of cases."
+        f"The {len(common)} most common cover at least {_percent(coverage)} of cases."
+        if len(common) > 1
+        else f"{len(discovery.variants)} different paths were taken. The most common "
+        f"one covers {_percent(discovery.variants[0].share)} of cases."
     )
     lines.append("")
     lines.append("| Cases | Share | Path |")
@@ -187,31 +197,45 @@ def _time_section(analysis) -> list[str]:
     lines = ["## Where the time goes", ""]
 
     duration = performance.case_duration
+    measured = "cases" if performance.includes_open else "finished cases"
     if not duration.count:
         lines.append("No finished cases, so no end-to-end timing.")
     elif not duration.enough:
-        lines.append(f"**End to end.** {_thin(duration, floor)}")
+        lines.append(_thin(duration, floor))
     else:
         lines.append(
-            f"**End to end.** Half of finished cases took under "
-            f"{_hours(duration.median, calendar)}. One in ten took more than "
-            f"{_hours(duration.p90, calendar)}. Measured over "
-            f"{duration.count} finished cases."
+            f"From the first step to the last, half of the cases took "
+            f"{_hours(duration.median, calendar)} or less. One in ten took more than "
+            f"{_hours(duration.p90, calendar)}. This was measured over "
+            f"{duration.count} {measured}."
         )
     if performance.open_cases:
         lines.append("")
+        if performance.includes_open:
+            lines.append(
+                f"{performance.open_cases} of them had not finished. The config asks "
+                "for them to be included, so the times here are shorter than the "
+                "work really takes."
+            )
+        else:
+            lines.append(
+                f"{performance.open_cases} cases had not finished and are not in any "
+                "figure in this section."
+            )
+    if performance.events_outside_hours:
+        lines.append("")
         lines.append(
-            f"{performance.open_cases} cases were still in flight and are not in "
-            "that figure. Including them would pull it toward zero and mean nothing."
+            f"{performance.events_outside_hours} steps were recorded outside the "
+            "working days and hours in the config. Time outside those hours counts "
+            "as zero, so if people really work then, change the calendar."
         )
 
     lines.append("")
     ranked = performance.bottlenecks(limit=5)
     if ranked:
         lines.append(
-            "**The steps holding the most time.** Ranked by total time across all "
-            "cases, which is usually what is worth fixing — a small delay every "
-            "case goes through outweighs a rare long one."
+            "These are the steps holding the most time, added up across all cases. "
+            "A small delay in every case can cost more than a long one that is rare."
         )
         lines.append("")
         lines.append("| Step | Cases | Typical wait | Total |")
@@ -220,7 +244,7 @@ def _time_section(analysis) -> list[str]:
             stat = transition.stat
             typical = (
                 _hours(stat.median, calendar) if stat.enough
-                else f"thin ({stat.count})"
+                else "too few cases"
             )
             lines.append(
                 f"| {transition.source} → {transition.target} | {stat.count} | "
@@ -260,7 +284,9 @@ def _rework_section(analysis) -> list[str]:
 
     surfaced = rework.unexpected()
     if not surfaced:
-        lines.append("Nothing repeated that you had not already said was normal.")
+        lines.append(
+            "No step repeated, apart from the ones the config says can."
+        )
         lines.append("")
         return lines
 
@@ -276,7 +302,7 @@ def _rework_section(analysis) -> list[str]:
     loops = sorted(rework.ping_pong.items(), key=lambda pair: -pair[1])[:3]
     if loops:
         described = "; ".join(
-            f"back to **{came_back}** after **{went}** in {count} cases"
+            f"back to {came_back} after {went} in {count} cases"
             for (went, came_back), count in loops
         )
         lines.append(f"Cases went {described}.")
@@ -300,7 +326,7 @@ def _conformance_section(analysis) -> list[str]:
     }[result.backend]
     lines.append(f"Checked with the {named}.")
     lines.append("")
-    lines.append("**You said the work goes:**")
+    lines.append("You said the work goes:")
     lines.append("")
     lines.append("> " + " → ".join(result.stated_flow))
     lines.append("")
@@ -308,16 +334,22 @@ def _conformance_section(analysis) -> list[str]:
         f"{result.conforming_cases} of {result.case_count} cases "
         f"({_percent(result.conforming_share)}) followed it exactly."
     )
+    if result.open_cases_not_judged:
+        lines.append("")
+        lines.append(
+            f"{result.open_cases_not_judged} unfinished cases were not checked, "
+            "because their missing steps may still be coming."
+        )
     if result.fitness is not None:
         lines.append("")
         lines.append(
-            f"Average fitness across cases: **{result.fitness:.2f}**. A case scoring "
-            "1.00 needs no repair to fit the model."
+            f"The average fitness is {result.fitness:.2f}. A case that follows the "
+            "flow exactly scores 1.00."
         )
     lines.append("")
 
     if result.most_common_variant:
-        lines.append("**The most common path actually taken:**")
+        lines.append("The most common path taken was:")
         lines.append("")
         lines.append("> " + " → ".join(result.most_common_variant))
         lines.append("")
@@ -349,13 +381,12 @@ def _checklist(analysis) -> list[str]:
     lines = [
         "## Check these before acting",
         "",
-        "Every item below is something the data cannot settle and you can.",
+        "The data cannot answer these, but you can.",
         "",
         f"- [ ] Does **{log.case_count} cases** match roughly what you did in this "
         "period? A number well under what you expect usually means the export was "
         "filtered, or some cases are missing an id.",
-        "- [ ] Is the most common path above the one you would have described? If "
-        "not, the difference is the finding, not the process.",
+        "- [ ] Is the most common path above the one you would have described?",
     ]
 
     ranked = performance.bottlenecks(limit=1)
@@ -363,18 +394,23 @@ def _checklist(analysis) -> list[str]:
         worst = ranked[0]
         lines.append(
             f"- [ ] Is the wait between **{worst.source}** and **{worst.target}** "
-            "real waiting, or is it the gap before somebody enters the data? These "
-            "look identical in an export and mean opposite things."
+            "real waiting, or is it the gap before somebody enters the data? They "
+            "look the same in an export."
         )
 
     lines += [
-        "- [ ] Do the timestamps mean what the config says — "
-        f"**{analysis.config.timestamps.semantics}** — for every step, or does one "
-        "of them get recorded at a different moment than the others?",
+        "- [ ] The config says the timestamps mean "
+        f"**{SEMANTICS_IN_WORDS[analysis.config.timestamps.semantics]}**. Is that "
+        "true for every step?",
         f"- [ ] Are the cases counted as unfinished ({performance.open_cases}) "
-        "genuinely still open, rather than finished in a way the data does not show?",
+        "still open, rather than finished in a way the data does not show?",
     ]
 
+    if analysis.log.quality.date_note:
+        lines.append(
+            "- [ ] Were the dates read in the right order? See the note about day "
+            "first and month first near the top."
+        )
     if analysis.log.quality.unknown_activities:
         lines.append(
             "- [ ] The activities listed as unrecognised above: are they real steps "
@@ -389,8 +425,8 @@ def _checklist(analysis) -> list[str]:
         )
     if analysis.conformance.model_suspect:
         lines.append(
-            "- [ ] Read the stated flow above again. When almost nothing conforms, "
-            "the description is wrong far more often than the process is."
+            "- [ ] Read the flow you described again. Is a step missing, or in the "
+            "wrong place?"
         )
 
     lines.append("")
@@ -401,7 +437,7 @@ def _next_steps(analysis) -> list[str]:
     lines = [
         "## What to look at next",
         "",
-        "Suggestions, not instructions. Each one points back at a number above.",
+        "Each suggestion comes from a number above.",
         "",
     ]
     suggestions = []
@@ -410,7 +446,7 @@ def _next_steps(analysis) -> list[str]:
     if ranked and ranked[0].stat.enough:
         worst = ranked[0]
         suggestions.append(
-            f"Most of the elapsed time sits between **{worst.source}** and "
+            f"The most time sits between **{worst.source}** and "
             f"**{worst.target}** ({_hours(worst.stat.total, analysis.calendar)} "
             "across all cases). Watch a handful of cases through that gap and note "
             "what they are waiting on."
@@ -421,8 +457,8 @@ def _next_steps(analysis) -> list[str]:
         item = surfaced[0]
         suggestions.append(
             f"**{item.activity}** is done again in {_percent(item.repeat_rate)} of "
-            "the cases that reach it. Look at a few of those and find what makes "
-            "the first attempt not stick."
+            "the cases that reach it. Look at a few of those and find out why it "
+            "had to be done again."
         )
 
     discovery = analysis.discovery
@@ -430,31 +466,31 @@ def _next_steps(analysis) -> list[str]:
         rare = sum(1 for variant in discovery.variants if variant.case_count == 1)
         if rare > len(discovery.variants) * 0.5:
             suggestions.append(
-                f"{rare} paths were taken by exactly one case. A long tail like that "
-                "is usually either genuine one-off handling or inconsistent "
-                "recording, and it is worth knowing which."
+                f"{rare} paths were taken by exactly one case. Look at a few to see "
+                "whether the work was really different or was just recorded "
+                "differently."
             )
 
     if analysis.conformance.backend != "skipped" and not analysis.conformance.model_suspect:
         share = analysis.conformance.conforming_share
         if share < 0.9:
             suggestions.append(
-                f"{_percent(1 - share)} of cases departed from the flow you "
-                "described. The table above says how. Decide for each one whether "
-                "the exception is a problem or just how the work really runs."
+                f"{_percent(1 - share)} of the checked cases did not follow the flow "
+                "you described. The table above says how. Decide which of those are "
+                "a problem and which are just how the work runs."
             )
 
     if not suggestions:
         suggestions.append(
-            "Nothing in this run stands out as a problem worth chasing. Run it again "
-            "on a longer period, or on a narrower slice, and see whether that holds."
+            "Nothing here stands out as a problem. Try a longer period, or one "
+            "part of the work, and see if that is still true."
         )
 
     lines += [f"{index}. {text}" for index, text in enumerate(suggestions, start=1)]
     lines.append("")
     lines.append(
-        "Acting on any of these is stage 6 of PM², and this skill stops before it. "
-        "Deciding what to change is yours."
+        "Changing the process is stage 6 of PM². This skill stops before that, so "
+        "what to change is up to you."
     )
     lines.append("")
     return lines
@@ -464,9 +500,9 @@ def _refusal(analysis) -> str:
     readiness = analysis.readiness
     config = analysis.config
     lines = [
-        f"# {config.process.name} — this export cannot be mined",
+        f"# {config.process.name}: this export cannot be mined",
         "",
-        f"Read from `{config.source.path}`.",
+        f"Read from `{Path(config.source.path).name}`.",
         "",
         "## Why",
         "",
@@ -478,8 +514,7 @@ def _refusal(analysis) -> str:
     lines += [f"- {item}" for item in readiness.guidance]
     lines += [
         "",
-        "No analysis was produced. Anything this skill reported from a file like "
-        "this would be invented, and a confident wrong answer is worse than none.",
+        "No analysis was produced, because the numbers would have been made up.",
         "",
     ]
     if analysis.profile:
@@ -516,8 +551,6 @@ def build_report(analysis) -> str:
 
 def write_report(analysis, path) -> str:
     """Write the report to disk and hand back what was written."""
-    from pathlib import Path
-
     text = build_report(analysis)
     Path(path).write_text(text, encoding="utf-8")
     return text

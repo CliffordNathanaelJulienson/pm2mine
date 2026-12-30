@@ -19,7 +19,15 @@ being redone, or whether it follows the agreed steps.
 
 ## How to run it
 
-Put the new export where the config expects it, then run:
+It needs Python 3.10 or newer and three libraries:
+
+```bash
+pip install pandas pyyaml openpyxl
+```
+
+The config looks for `{{source_path}}`. Unless that is a full path, it is looked for
+in the current folder first and then beside `process_config.yaml`. Put the new
+export there and run this from the skill's folder:
 
 ```bash
 python scripts/run_analysis.py --out findings.md
@@ -27,13 +35,12 @@ python scripts/run_analysis.py --out findings.md
 
 That reads `process_config.yaml`, builds the event log, runs the analysis, and
 writes a markdown report. Show the report to the user and walk through the
-checklist at its end with them — the numbers are only as good as the answers to
-those questions.
+checklist at its end with them, because they know things the export does not.
 
-If the export moved, point at it directly:
+If the export is somewhere else, point at it:
 
 ```bash
-python scripts/run_analysis.py --config process_config.yaml --out findings.md
+python scripts/run_analysis.py --data path/to/export.csv --out findings.md
 ```
 
 ## What this process looks like
@@ -50,13 +57,14 @@ Cases are counted as finished when they reach: {{end_states}}.
 
 ## The settings that matter
 
-These four were decided during intake, and each one changes the numbers.
+These were decided with the user when the skill was made, and each one changes the
+numbers.
 
 - **Timestamps mean {{semantics}}.** That decides whether a measured gap is work
   or waiting.
 - **Durations are counted in {{duration_basis_phrase}}.** {{calendar_phrase}}
 - **Unfinished cases are {{incomplete_phrase}}.** Every export catches some work
-  mid-flight, and mixing those into the timings drags them toward zero.
+  before it is done.
 - **No timing claim is made below {{min_sample}} cases.** Under that the report
   says so rather than quoting a median over a handful of jobs.
 

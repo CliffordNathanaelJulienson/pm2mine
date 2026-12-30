@@ -117,3 +117,37 @@ def test_a_missing_export_is_reported_plainly(tmp_path, capsys):
 
     assert code == 1
     assert "No file matches" in capsys.readouterr().err
+
+
+def test_a_column_the_export_does_not_have_is_explained(tmp_path, capsys):
+    config = write_config(tmp_path, shape={
+        "layout": "long", "case_column": "ticket_id", "activity_column": "event",
+        "timestamp_column": "evnt_time"})
+
+    assert main(["analyse", str(config)]) == 1
+    assert "did you mean 'event_time'" in capsys.readouterr().err
+
+
+def test_a_different_export_can_be_named_on_the_command_line(tmp_path, capsys):
+    config = write_config(tmp_path)
+    moved = tmp_path / "april.csv"
+    (tmp_path / "repairs.csv").rename(moved)
+
+    assert main(["analyse", str(config), "--data", str(moved)]) == 0
+    assert "april.csv" in capsys.readouterr().out
+
+
+def test_a_yaml_typo_does_not_print_a_traceback(tmp_path, capsys):
+    path = tmp_path / "bad.yaml"
+    path.write_text("a: [1", encoding="utf-8")
+
+    assert main(["validate", str(path)]) == 1
+    assert "could not be read" in capsys.readouterr().err
+
+
+def test_profile_accepts_the_case_column_by_hand(tmp_path, capsys):
+    export = str(write_export(tmp_path))
+
+    assert main(["profile", export, "--case-column", "ticket_id"]) == 0
+    assert main(["profile", export, "--case-column", "nope"]) == 1
+    assert "no column named 'nope'" in capsys.readouterr().err

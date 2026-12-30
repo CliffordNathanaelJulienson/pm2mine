@@ -124,3 +124,44 @@ def generate_repair_log(
         finished_cases=cases - unfinished,
     )
     return pd.DataFrame(rows), truth
+
+
+INVOICE_STEPS = {
+    "received_on": "Invoice received",
+    "checked_on": "Invoice checked",
+    "approved_on": "Payment approved",
+    "paid_on": "Invoice paid",
+}
+
+
+def generate_invoice_table(
+    invoices: int = 90,
+    unapproved_every: int = 9,
+    unpaid_every: int = 14,
+    first_day: datetime = datetime(2026, 1, 5),
+) -> pd.DataFrame:
+    """One row per invoice, with a dated column per step, written day first.
+
+    - every invoice is checked the next working day
+    - approval then takes four working days: the slow step
+    - payment follows two working days later
+    - one in `unapproved_every` is paid with no approval recorded
+    - one in `unpaid_every` is still waiting for payment
+    """
+    rows = []
+    received = first_day
+    for index in range(1, invoices + 1):
+        unapproved = index % unapproved_every == 0
+        unpaid = index % unpaid_every == 0 and not unapproved
+        checked = add_working_days(received, 1)
+        approved = add_working_days(checked, 4)
+        paid = add_working_days(approved, 2)
+        rows.append({
+            "invoice_no": f"INV-{index:03d}",
+            "received_on": f"{received:%d/%m/%Y}",
+            "checked_on": f"{checked:%d/%m/%Y}",
+            "approved_on": "" if unapproved else f"{approved:%d/%m/%Y}",
+            "paid_on": "" if unpaid else f"{paid:%d/%m/%Y}",
+        })
+        received = next_weekday(received)
+    return pd.DataFrame(rows)

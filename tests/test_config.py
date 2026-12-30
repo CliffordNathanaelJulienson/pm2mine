@@ -2,6 +2,7 @@ import copy
 from pathlib import Path
 
 import pytest
+import yaml
 
 from pm2mine.config import (
     ConfigError,
@@ -222,10 +223,65 @@ def test_working_days_must_be_real_day_names():
     assert "calendar.working_days" in error_keys(raw)
 
 
-def test_working_hours_must_start_before_they_end():
-    raw = raw_config(calendar={"working_hours": ["18:00", "09:00"]},
+def test_hours_that_end_before_they_start_are_a_night_shift_to_confirm():
+    raw = raw_config(calendar={"working_hours": ["22:00", "06:00"]},
+                     timestamps={"granularity": "minute"})
+    assert "calendar.working_hours" not in error_keys(raw)
+    assert "calendar.working_hours" in warning_keys(raw)
+
+
+def test_a_day_that_opens_and_closes_at_the_same_time_is_rejected():
+    raw = raw_config(calendar={"working_hours": ["09:00", "09:00"]},
                      timestamps={"granularity": "minute"})
     assert "calendar.working_hours" in error_keys(raw)
+
+
+@pytest.mark.parametrize("written, read", [
+    ("[09:00, 17:00]", ("09:00", "17:00")),
+    ("[9, 17]", ("09:00", "17:00")),
+    ("[7:30, 16:00]", ("07:30", "16:00")),
+    ("['9:00', '24:00']", ("09:00", "00:00")),
+])
+def test_working_hours_can_be_typed_without_quotes(written, read):
+    raw = raw_config(calendar=yaml.safe_load(f"working_hours: {written}"),
+                     timestamps={"granularity": "minute"})
+
+    assert "calendar.working_hours" not in error_keys(raw)
+    assert build_config(raw).calendar.working_hours == read
+
+
+def test_a_date_format_has_to_be_a_known_name_or_a_pattern():
+    assert "timestamps.format" in error_keys(
+        raw_config(timestamps={"format": "DD/MM/YYYY"}))
+    for good in ("auto", "day_first", "month_first", "%d/%m/%Y"):
+        assert "timestamps.format" not in error_keys(
+            raw_config(timestamps={"format": good}))
+
+
+def test_hashing_needs_a_private_phrase():
+    assert "privacy.hash_key" in error_keys(
+        raw_config(privacy={"hash_case_ids": True}))
+    assert "privacy.hash_key" not in error_keys(
+        raw_config(privacy={"hash_case_ids": True, "hash_key": "a long phrase"}))
+
+
+def test_a_yaml_typo_is_explained_with_a_line_number(tmp_path):
+    path = tmp_path / "broken.yaml"
+    path.write_text("process:\n  name: [oops\n", encoding="utf-8")
+
+    with pytest.raises(ConfigError, match="line"):
+        load_config(path)
+
+
+def test_an_export_beside_the_config_is_found_from_any_folder(tmp_path):
+    (tmp_path / "exports").mkdir()
+    (tmp_path / "exports" / "jobs_march.csv").write_text("a\n1\n", encoding="utf-8")
+    text = (FIXTURES / "minimal.yaml").read_text(encoding="utf-8")
+    path = tmp_path / "process_config.yaml"
+    path.write_text(text.replace("exports/repairs.csv", "exports/jobs_*.csv"),
+                    encoding="utf-8")
+
+    assert load_config(path).source.path == str(tmp_path / "exports" / "jobs_*.csv")
 
 
 def test_day_granularity_warns_that_working_hours_are_ignored():

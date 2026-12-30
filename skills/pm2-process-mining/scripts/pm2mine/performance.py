@@ -2,8 +2,7 @@
 
 Two orderings of the same numbers, because they answer different questions. The
 slowest step is the one with the worst median. The step worth fixing is usually
-the one holding the most total time, which is often a merely annoying step that
-happens to every case.
+the one holding the most total time, even if each wait is short.
 """
 
 from __future__ import annotations
@@ -57,6 +56,8 @@ class Performance:
     transitions: tuple[Transition, ...] = ()
     activity_wait: dict[str, Stat] = field(default_factory=dict)
     open_cases: int = 0
+    includes_open: bool = False
+    events_outside_hours: int = 0
     min_sample: int = 20
     basis: str = "business"
     unit: str = "hours"
@@ -81,9 +82,8 @@ class Performance:
         return tuple(ranked[:limit])
 
 
-def _transition_durations(log, calendar) -> dict[tuple[str, str], list[float]]:
+def _transition_durations(events, calendar) -> dict[tuple[str, str], list[float]]:
     durations: dict[tuple[str, str], list[float]] = {}
-    events = log.events
     if not len(events):
         return durations
 
@@ -96,12 +96,22 @@ def _transition_durations(log, calendar) -> dict[tuple[str, str], list[float]]:
     return durations
 
 
-def measure(log, calendar, min_sample: int = 20) -> Performance:
-    """Summarise durations across an event log using the given calendar."""
-    if not log.event_count:
-        return Performance(min_sample=min_sample, basis=calendar.basis)
+def measure(
+    log, calendar, min_sample: int = 20, include_open: bool = False
+) -> Performance:
+    """Summarise durations across an event log using the given calendar.
 
-    durations = _transition_durations(log, calendar)
+    Unfinished cases are left out of every figure unless `include_open` is set.
+    """
+    if not log.event_count:
+        return Performance(
+            min_sample=min_sample, basis=calendar.basis, includes_open=include_open
+        )
+
+    events = log.events
+    if not include_open:
+        events = events[events["case_complete"].astype(bool)]
+    durations = _transition_durations(events, calendar)
     transitions = tuple(
         Transition(source, target, Stat.over(values, min_sample))
         for (source, target), values in sorted(durations.items())
@@ -116,17 +126,21 @@ def measure(log, calendar, min_sample: int = 20) -> Performance:
     }
 
     cases = log.case_frame()
-    finished = cases[cases["complete"]]
+    measured = cases if include_open else cases[cases["complete"]]
     case_hours = [
         calendar.duration_hours(row.started, row.ended)
-        for row in finished.itertuples()
+        for row in measured.itertuples()
     ]
 
     return Performance(
         case_duration=Stat.over(case_hours, min_sample),
         transitions=transitions,
         activity_wait=activity_wait,
-        open_cases=int((~cases["complete"]).sum()),
+        open_cases=int((~cases["complete"].astype(bool)).sum()),
+        includes_open=include_open,
+        events_outside_hours=sum(
+            not calendar.is_open(moment) for moment in log.events["timestamp"]
+        ),
         min_sample=min_sample,
         basis=calendar.basis,
     )
