@@ -1,28 +1,25 @@
 # PM² Process Mining Skill
 
-A Claude Skill that looks at how a process really runs, using data you already have.
+A Claude Skill that shows you how your process really runs, using an export you
+already have.
 
-**Status: working.** The skill runs end to end — intake, profiling, event log,
-analysis, report, and the generated skill at the end. 173 tests, including
-synthetic logs with a known bottleneck and a known rework rate that the analysis
-has to recover.
+It is for people who run some kind of process and want to know where the time
+goes. It doesn't matter if the work is repairs, invoices, support tickets or
+student applications, as long as each step has a date.
 
 ## What it does
 
-You bring an export from whatever you use to track work. A CRM, a job tracker, or
-a spreadsheet someone has kept by hand for three years. CSV or Excel, both fine.
+You bring a CSV or Excel export from whatever you use to track work. Claude asks
+you questions about your process, turns the export into something it can analyse,
+and writes a report with:
 
-The skill asks you questions about your process, turns the export into something
-it can analyse, and then tells you what actually happens:
-
-- the different paths jobs take, and how many take each one
-- where jobs sit and wait
-- what gets done twice
+- the different paths your cases take, and how many take each one
+- where cases sit and wait
+- which steps get done twice
 - where the real process differs from the way you said it works
 
-At the end it writes you a second, smaller skill built just for your process.
-You install that one, drop next month's export on it, and get the same numbers
-calculated the same way.
+At the end it writes a second, smaller skill for your process only. You give that
+one next month's export, and it calculates the same numbers the same way.
 
 ## Why I built this
 
@@ -33,149 +30,137 @@ as one job, and whether a timestamp meant when the work happened or just when
 somebody typed it in.
 
 The tools I wrote there belong to that company and stay with them. This repo is
-the general version, written from scratch for anyone who has an export sitting
-around and a process they are curious about. A lot of the questions it asks are
-questions I only learned to ask because I got them wrong the first time.
+the general version, for anyone who has an export and a process they are curious
+about. A lot of the questions it asks are questions I only learned to ask because
+I got them wrong the first time.
 
-## What process mining needs
+## What your data needs
 
-Three things, and that is genuinely all:
+Your export needs three things:
 
 | | What it means | Example |
 |---|---|---|
-| **Case** | The thing moving through the process | Order number, job ID, ticket number |
-| **Activity** | A step that happened | "Quote sent", "Parts ordered", "Delivered" |
+| **Case** | The thing moving through the process | Order number, ticket number, invoice number |
+| **Activity** | A step that happened | "Quote sent", "Payment approved", "Delivered" |
 | **Timestamp** | When that step happened | A date, or a date and time |
 
-If you can point at those three in your data, there is something to analyse.
-They do not have to be neatly laid out. Many exports have one row per job with
-a few date columns, and the skill can reshape that on its own.
+It can have one row per step, or one row per case with a date column for each
+step. The skill reshapes the second kind for you.
 
-## When it will not work
+Some exports can't be used. If yours only has a `status` column and a
+`last_updated` date, each change has written over the one before, so the earlier
+steps are gone. The skill checks for this before it does anything else. If it has
+to refuse your file, it tells you what to start recording.
 
-Some exports cannot be used, and it is better to hear that early.
+## Install it
 
-If your data has one row per job, a `status` column saying where it is now, and a
-`last_updated` column, then the history has been written over every time the status
-changed. There is no record of the earlier steps, so there is nothing to reconstruct.
-
-The skill checks for this and says so plainly, along with what you would need to
-start recording to make it work later. It does not guess an analysis out of a
-snapshot. A confident wrong answer is worse than no answer.
-
-## How it is built
-
-Two layers, kept apart on purpose.
-
-**Bundled code, always the same.** Reading the file, building the event log, doing
-the date maths, finding the paths and the rework, checking against your stated
-process, writing the report. Anything where a wrong answer would be quiet, or where
-getting a different answer next month would be a bug.
-
-**Written fresh each time.** One off questions nobody knew to ask in advance, like
-comparing two customer types or checking whether Tuesdays run longer. These go into
-the report as writing, not as code.
-
-The skill it generates for you only inherits the first layer. That is what makes
-its numbers repeatable.
-
-## Why PM²
-
-PM² is a process mining method from van Eck, Lu, Leemans, and van der Aalst
-(CAiSE 2015). It splits a project into six stages: planning, extraction, data
-processing, mining and analysis, evaluation, and process improvement.
-
-I used it because it takes the parts people skip seriously. Deciding what you are
-actually asking before you touch the data, and checking afterwards whether a finding
-is real, get as much attention as the algorithms do.
-
-This skill follows stages 1 to 5. Stage 6 is left to you: it writes recommendations
-down, it does not carry them out. A copy of the paper is in `resources/`.
-
-## Requirements
-
-Python 3.10 or newer, plus pandas and PyYAML.
-
-`pm4py` is optional. With it, conformance checking uses alignments and reports a
-fitness score. Without it, a simpler rules based check runs instead and sorts each
-case into plain categories like "step missing" or "steps out of order". The report
-always says which one was used.
-
-## Try it
-
-A worked example ships with the repo. The export is synthetic, generated with a
-known slow step and a known amount of rework, so you can check the report finds
-what was put there.
+The skill is the folder `skills/pm2-process-mining`. Everything it needs is
+inside, except Python 3.10 or newer and three libraries:
 
 ```bash
-pip install -e ".[dev]"
-python -m pm2mine analyse examples/bike-repair/process_config.yaml --out findings.md
+pip install pandas pyyaml openpyxl
 ```
 
-Look at any export the same way:
+**In Claude Code**, copy the folder into your skills folder:
 
 ```bash
-python -m pm2mine profile path/to/your-export.csv
+git clone https://github.com/CliffordNathanaelJulienson/pm2mine.git
+mkdir -p ~/.claude/skills
+cp -r pm2mine/skills/pm2-process-mining ~/.claude/skills/
 ```
 
-That prints every column, what it reads as, and whether there is anything worth
-mining. It is also where a snapshot gets refused.
+**In the Claude app**, zip the `pm2-process-mining` folder and upload it as a
+skill. Claude's help page has
+[the current steps](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
-## Commands
+Then tell Claude something like "I have an export of our invoices and I want to
+know where they get stuck."
+
+## Try it without Claude
+
+The code also runs from the command line. From this repo:
+
+```bash
+pip install -e .
+python -m pm2mine analyse examples/invoice-approval/process_config.yaml --out findings.md
+```
+
+There are two examples, both with made-up data. I put a slow step and some skipped
+steps in each one, so you can check that the report finds them.
+
+| Example | Shape of the export | The slow step |
+|---|---|---|
+| `examples/invoice-approval` | one row per invoice, dates only | approval takes 4 working days |
+| `examples/bike-repair` | one row per step, with times | the repair takes 3 working days |
 
 | Command | What it does |
 | --- | --- |
-| `python -m pm2mine profile FILE` | describe an export and rule on it |
-| `python -m pm2mine validate CONFIG` | check a config before running anything |
-| `python -m pm2mine analyse CONFIG --out REPORT.md` | run everything, write the report |
-| `python -m pm2mine generate CONFIG --out DIR` | write the tailored skill |
+| `python -m pm2mine profile FILE` | describes an export and says if it can be used |
+| `python -m pm2mine validate CONFIG` | checks a config before you run it |
+| `python -m pm2mine analyse CONFIG --out REPORT.md` | runs everything and writes the report |
+| `python -m pm2mine generate CONFIG --out DIR` | writes the smaller skill for your process |
+
+## Settings to get right
+
+Everything about your process goes in one file, `process_config.yaml`. Claude
+writes it with you, and you can open it and change it. The numbers come out wrong
+if one of these is wrong:
+
+- **Date order.** 03/02/2026 can be 3 February or March 2. If no date in the file
+  settles it, the report tells you which one it used.
+- **What a timestamp means.** It can be when the step started, when it finished,
+  or when somebody typed it in.
+- **Working hours.** Without them, every night and weekend counts as a delay.
+  Night shifts work too.
+- **Unfinished cases.** They are counted separately, so an invoice that is still
+  waiting isn't reported as one that skipped a step.
+- **The smallest sample.** With fewer than 20 cases, the report doesn't give a
+  typical time. You can change the 20.
+
+[The config guide](skills/pm2-process-mining/references/stage-3-data-processing.md)
+explains every setting.
+
+## What it can't do
+
+- It has one set of working hours for the whole week, so shorter Saturdays can't
+  be described exactly.
+- It can't tell real waiting from late data entry. The report ends with questions
+  that only you can answer.
+- It suggests what to look at. It doesn't change your process.
+
+## Why PM²
+
+PM² is a method for process mining projects, from
+[van Eck, Lu, Leemans and van der Aalst (2015)](https://doi.org/10.1007/978-3-319-19069-3_19).
+It has six stages, and this skill covers the first five. The sixth is improving
+the process, which is up to you.
+
+I used it because it spends as much time on choosing the question and checking the
+answer as it does on the algorithms.
 
 ## What is in here
 
 ```
-skills/pm2-process-mining/   the skill: SKILL.md plus eight reference files
-pm2mine/                     the analysis package
-  profile.py                   what shape is this file, and can it be mined
-  eventlog.py                  export to event log, counting everything dropped
-  worktime.py                  business-calendar duration maths
-  discovery.py                 variants and the directly-follows graph
-  performance.py               durations and bottleneck ranking
-  rework.py                    what gets done twice
-  conformance.py               two backends, one interface
-  report.py                    the markdown write-up
-  generate.py                  emits a skill built for one process
-templates/generated-skill/   what that emitted skill is made from
-examples/bike-repair/        a config and a synthetic export to run it on
-tests/                       including logs with planted ground truth
-resources/                   the PM2 paper
+skills/pm2-process-mining/   the skill, which works on its own
+  SKILL.md                     what Claude follows
+  references/                  eight guides it reads when it needs them
+  scripts/mine.py              runs the code without installing it
+  scripts/pm2mine/             the analysis code
+examples/                    two configs with made-up exports
+tests/
 ```
 
-## The config
-
-One file, `process_config.yaml`, decides everything. It is YAML rather than JSON
-because the person it belongs to is meant to open it and change it.
-
-Four settings in it carry real judgement, and each produces confident nonsense
-when it is wrong:
-
-- **what a timestamp means** — start, finish, or when somebody typed it in. It
-  decides whether a gap is work or waiting.
-- **business time or wall clock** — wall clock on a weekday operation inflates
-  every duration and reports the weekend as a delay nobody can fix.
-- **what to do with unfinished cases** — every export catches work mid-flight.
-  Counted separately by default, never mixed into the timings.
-- **the smallest sample worth a claim** — below it the report says so instead of
-  quoting a median over four jobs.
-
-`skills/pm2-process-mining/references/stage-3-data-processing.md` goes through
-every field.
-
-## Running the tests
+To run the tests:
 
 ```bash
 pip install -e ".[dev]"
 pytest
 ```
 
-`pm4py` is not needed to run them. The alignment tests skip themselves when it
-is missing.
+[pm4py](https://pypi.org/project/pm4py/) is optional. With it, the report also gives
+a score for how closely the cases follow your flow. The tests that need it are
+skipped when it isn't installed.
+
+## Licence
+
+MIT. You can use it, change it and share it.

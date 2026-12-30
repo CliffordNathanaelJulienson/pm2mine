@@ -1,7 +1,7 @@
-# Stage 4 — mining and analysis
+# Stage 4: mining and analysis
 
 ```bash
-python -m pm2mine analyse process_config.yaml --out findings.md
+python scripts/mine.py analyse process_config.yaml --out findings.md
 ```
 
 Read the report yourself before showing it.
@@ -15,17 +15,17 @@ it describes a smaller process than the user believes they have. Check:
 - **rows with no timestamp or no case id.** A few is normal. Many means the
   export or the recording has a hole in it.
 - **unrecognised activities.** Real steps the config missed, or noise.
-- **duplicate rows.** Collapsed and counted. At day granularity a genuine
+- **duplicate rows.** Collapsed and counted. At day granularity a real
   same-day repeat is indistinguishable from a double entry, so a high count is
   worth asking about.
-- **cases still in flight.** Kept out of the timings by default.
+- **cases still in flight.** Kept out of the timings and the flow check by default.
 
 ## Variants
 
 Every distinct path, with how many cases took it and what share that is.
 
 A handful of variants covering most cases means a process that runs consistently.
-A long tail of one-case paths means either genuine one-off handling or
+A long tail of one-case paths means either real one-off handling or
 inconsistent recording, and knowing which is a finding worth chasing.
 
 The most common variant is the working answer to "how does this actually run?"
@@ -79,6 +79,9 @@ Write that code live. It is what the escape hatch is for. Load the event log the
 same way the report does:
 
 ```python
+import sys
+sys.path.insert(0, "path/to/this/skill/scripts")
+
 from pm2mine.config import load_config
 from pm2mine.eventlog import build_event_log
 
@@ -91,8 +94,8 @@ Two rules.
 
 **Use the built log, never a fresh read of the CSV.** The log has the aliases
 folded, the drops applied, the duplicates collapsed and the incomplete cases
-flagged. Reading the file again throws all of that away and produces numbers that
-quietly disagree with the report.
+flagged. Reading the file again throws all of that away, and the numbers will not
+match the report.
 
 **Findings go into the report as writing.** Do not hand the user a script and
 imply they can rerun it. The generated skill inherits the bundled modules only,
