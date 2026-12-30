@@ -28,7 +28,7 @@ VENDORED_MODULES = (
     "worktime.py",
 )
 PACKAGE_ROOT = Path(__file__).resolve().parent
-TEMPLATE_ROOT = PACKAGE_ROOT.parent / "templates" / "generated-skill"
+TEMPLATE_ROOT = PACKAGE_ROOT / "generated-skill"
 NAME_SUFFIX = "-process-mining"
 MAX_NAME_LENGTH = 64
 MAX_DESCRIPTION_LENGTH = 1024

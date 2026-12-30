@@ -11,9 +11,9 @@ import yaml
 SKILL = Path("skills/pm2-process-mining")
 SKILL_MD = SKILL / "SKILL.md"
 MAX_BODY_LINES = 500
-SKILL_CREATOR = Path(
-    "/Users/cliffordnj/.claude/plugins/marketplaces/claude-plugins-official"
-    "/plugins/skill-creator/skills/skill-creator/scripts"
+SKILL_CREATOR = (
+    Path.home() / ".claude/plugins/marketplaces/claude-plugins-official"
+    / "plugins/skill-creator/skills/skill-creator/scripts"
 )
 
 

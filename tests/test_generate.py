@@ -10,9 +10,9 @@ import yaml
 from pm2mine.config import load_config
 from pm2mine.generate import generate_skill, slugify
 
-SKILL_CREATOR = Path(
-    "/Users/cliffordnj/.claude/plugins/marketplaces/claude-plugins-official"
-    "/plugins/skill-creator/skills/skill-creator/scripts"
+SKILL_CREATOR = (
+    Path.home() / ".claude/plugins/marketplaces/claude-plugins-official"
+    / "plugins/skill-creator/skills/skill-creator/scripts"
 )
 ROWS = [
     ("T-1", "Bike dropped off", "2026-03-02 09:00"),
@@ -119,7 +119,7 @@ def test_the_vendored_modules_are_copies_not_links(tmp_path, written_config):
 
     assert not vendored.is_symlink()
     assert vendored.read_text(encoding="utf-8") == (
-        Path("pm2mine/worktime.py").read_text(encoding="utf-8")
+        Path("skills/pm2-process-mining/scripts/pm2mine/worktime.py").read_text(encoding="utf-8")
     )
 
 
