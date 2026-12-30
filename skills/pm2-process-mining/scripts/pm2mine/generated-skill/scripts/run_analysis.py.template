@@ -14,8 +14,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from pm2mine.analysis import run  # noqa: E402
-from pm2mine.config import ConfigError, load_config  # noqa: E402
+from pm2mine.config import ConfigError, load_config, use_export  # noqa: E402
 from pm2mine.report import build_report  # noqa: E402
+from pm2mine.tables import DataError  # noqa: E402
 
 DEFAULT_CONFIG = HERE.parent / "process_config.yaml"
 
@@ -23,22 +24,19 @@ DEFAULT_CONFIG = HERE.parent / "process_config.yaml"
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
+    parser.add_argument(
+        "--data", default=None, help="use this export instead of the config's"
+    )
     parser.add_argument("--out", default=None, help="where to write the report")
     args = parser.parse_args(argv)
 
     try:
         config = load_config(args.config)
-    except ConfigError as error:
-        print(error, file=sys.stderr)
-        return 1
-    except FileNotFoundError as missing:
-        print(missing, file=sys.stderr)
-        return 1
-
-    try:
+        if args.data:
+            config = use_export(config, args.data)
         analysis = run(config)
-    except FileNotFoundError as missing:
-        print(missing, file=sys.stderr)
+    except (ConfigError, DataError, FileNotFoundError) as problem:
+        print(problem, file=sys.stderr)
         return 1
 
     report = build_report(analysis)

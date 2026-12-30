@@ -1,11 +1,11 @@
-# Stage 2 — extraction
+# Stage 2: extraction
 
 Get the export, look at it, and decide whether there is anything in it.
 
 ## Asking for the file
 
 Ask for everything, not a sample. Filters applied on the way out are invisible
-afterwards and quietly change every count.
+afterwards, and they change every count.
 
 Two things worth saying out loud:
 
@@ -19,19 +19,19 @@ for.
 ## Profiling
 
 ```bash
-python -m pm2mine profile path/to/export.csv
+python scripts/mine.py profile path/to/export.csv
 ```
 
 For a spreadsheet with several tabs, name the one to read:
 
 ```bash
-python -m pm2mine profile path/to/export.xlsx --sheet "Jobs"
+python scripts/mine.py profile path/to/export.xlsx --sheet "Jobs"
 ```
 
 The output gives every column, what it reads as, how full it is, how many
 distinct values it holds, and which columns look like the case id, the activity
 and the timestamps. Read it with the user's description in mind. Columns whose
-names mean nothing to you often mean something obvious to them — ask.
+names mean nothing to you often mean something obvious to them, so ask.
 
 ## The readiness gate
 
@@ -45,14 +45,22 @@ though that were the deliverable.
 Four things trigger a refusal:
 
 - **A status snapshot.** One row per case, a status column, a last-updated date.
+  A created date or a due date beside them does not make it minable.
   The history was overwritten every time a case moved. See `data-shapes.md`.
 - **One date per case.** A single dated point is not a sequence.
 - **No dates at all.** Nothing to put in order.
 - **No case column.** Every row unique, or every row identical. Nothing to group.
 
-The last one is sometimes wrong — a case column with an unusual name can be
-missed. If the user can point at the right column, set `shape.case_column` by
-hand and profile again. The other three are not negotiable.
+The case column is a guess, and the guess can be wrong. A log that numbers its
+own rows, or a column with an unusual name, can hide the real one. If the user
+can point at the right column, profile again with it:
+
+```bash
+python scripts/mine.py profile path/to/export.csv --case-column ticket_no
+```
+
+Then set `shape.case_column` to the same name. The config decides from there. If
+the file is still refused with the right case column, it cannot be used.
 
 ## When the file is refused
 

@@ -1,7 +1,6 @@
 """Run the whole analysis in one call, in the order PM² puts the stages.
 
-The readiness gate comes first and is allowed to stop everything. Nothing below
-it runs on a file that cannot support it.
+The check on the file comes first, and nothing below it runs when it fails.
 """
 
 from __future__ import annotations
@@ -15,8 +14,15 @@ from pm2mine import conformance as conformance_module
 from pm2mine import discovery as discovery_module
 from pm2mine import performance as performance_module
 from pm2mine import rework as rework_module
-from pm2mine.eventlog import EventLog, build_event_log
-from pm2mine.profile import FileProfile, Readiness, assess_readiness, profile_file
+from pm2mine.eventlog import EventLog, build_event_log, check_columns
+from pm2mine.profile import (
+    FileProfile,
+    Readiness,
+    assess_readiness,
+    profile_for_config,
+    profile_frame,
+)
+from pm2mine.tables import DataError, read_table
 from pm2mine.worktime import WorkCalendar
 
 
@@ -44,12 +50,23 @@ def run(config, frame: pd.DataFrame | None = None) -> Analysis:
     """Profile, gate, build the log, then mine it."""
     profile = None
     if frame is None:
-        profile = profile_file(
+        frame = read_table(
             config.source.path,
             sheet=config.source.sheet,
             encoding=config.source.encoding,
         )
-        readiness = assess_readiness(profile)
+        try:
+            check_columns(config, frame.columns)
+        except DataError:
+            # If the file could never be used, say that before arguing about
+            # column names.
+            profile = profile_frame(frame, config.source.path)
+            readiness = assess_readiness(profile)
+            if readiness.ok:
+                raise
+        else:
+            profile = profile_for_config(frame, config)
+            readiness = assess_readiness(profile)
         if not readiness.ok:
             return Analysis(
                 config=config,
@@ -62,6 +79,7 @@ def run(config, frame: pd.DataFrame | None = None) -> Analysis:
 
     log = build_event_log(config, frame)
     calendar = WorkCalendar.from_config(config)
+    include_open = config.cases.incomplete == "include"
 
     return Analysis(
         config=config,
@@ -71,7 +89,8 @@ def run(config, frame: pd.DataFrame | None = None) -> Analysis:
         calendar=calendar,
         discovery=discovery_module.discover(log),
         performance=performance_module.measure(
-            log, calendar, min_sample=config.analysis.min_sample_for_claim
+            log, calendar, min_sample=config.analysis.min_sample_for_claim,
+            include_open=include_open,
         ),
         rework=rework_module.find_rework(
             log,
@@ -82,6 +101,7 @@ def run(config, frame: pd.DataFrame | None = None) -> Analysis:
             config.normative,
             backend=config.analysis.conformance_backend,
             max_cases_for_alignment=config.analysis.max_cases_for_alignment,
+            include_open=include_open,
         ),
         generated_at=datetime.now(),
     )

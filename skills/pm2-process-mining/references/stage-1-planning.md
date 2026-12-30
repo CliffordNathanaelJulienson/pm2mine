@@ -1,4 +1,4 @@
-# Stage 1 — planning
+# Stage 1: planning
 
 Get three things before opening a file. Everything downstream is built on them,
 and each one is cheap to ask and expensive to assume.
@@ -18,8 +18,8 @@ A user who says "customers" usually means orders. One customer with forty orders
 is forty cases, not one, and mining at the customer level measures a
 relationship rather than a process.
 
-A user whose process nests — an order containing several line items, each
-shipped separately — has to pick a level. Ask which one they can act on. The
+A user whose process nests, such as an order with several line items that
+ship separately, has to pick a level. Ask which one they can act on. The
 level they can change is the level worth mining.
 
 ## What the steps are
@@ -46,12 +46,12 @@ nobody acts on.
 | "Things fall through the cracks" | "When one does, how do you find out?" |
 | "I want to see the process" | "Is there a step you already suspect?" |
 
-A suspicion is a gift. It gives the analysis something to confirm or refute, and
+A suspicion helps, because it gives the analysis something to confirm or refute, and
 a refuted suspicion is a real finding.
 
 ## When they are vague about the data
 
-Common, and not a problem. Do not ask what shape their data is in — they will
+Common, and not a problem. Do not ask what shape their data is in. They will
 not know, and the profiler answers it in seconds.
 
 Ask instead:

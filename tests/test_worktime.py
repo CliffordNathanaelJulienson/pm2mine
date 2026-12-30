@@ -116,3 +116,31 @@ def test_the_calendar_is_built_from_a_config():
     assert calendar.working_days == ("tue", "wed", "thu", "fri", "sat")
     assert calendar.hours_per_day == 8.0
     assert calendar.basis == "business"
+
+
+NIGHTS = WorkCalendar(
+    working_days=("mon", "tue", "wed", "thu", "fri"),
+    working_hours=("22:00", "06:00"),
+)
+
+
+def test_a_night_shift_runs_past_midnight():
+    assert NIGHTS.hours_per_day == 8.0
+    assert NIGHTS.duration_hours(at(MONDAY, 23), at(TUESDAY, 5)) == 6.0
+
+
+def test_the_day_between_two_night_shifts_does_not_count():
+    assert NIGHTS.duration_hours(at(TUESDAY, 5), at(TUESDAY, 23)) == 2.0
+
+
+def test_a_shift_that_starts_on_friday_still_counts_on_saturday_morning():
+    saturday = datetime(2026, 3, 7)
+
+    assert NIGHTS.duration_hours(at(saturday, 1), at(saturday, 23)) == 5.0
+
+
+def test_moments_outside_working_time_are_recognised(office):
+    assert office.is_open(at(MONDAY, 17)) is True
+    assert office.is_open(at(MONDAY, 20)) is False
+    assert office.is_open(at(datetime(2026, 3, 7), 10)) is False
+    assert NIGHTS.is_open(at(TUESDAY, 3)) is True

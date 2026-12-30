@@ -1,10 +1,11 @@
-import math
+import hashlib
 
 import pandas as pd
 import pytest
 
 from pm2mine.config import build_config
 from pm2mine.eventlog import build_event_log
+from pm2mine.tables import DataError
 
 BASE = {
     "process": {"name": "Bike repair jobs"},
@@ -193,13 +194,54 @@ def test_a_case_window_keeps_cases_that_started_inside_it():
 
 
 def test_case_ids_can_be_hashed_consistently():
-    config = make_config(privacy={"hash_case_ids": True})
+    config = make_config(privacy={"hash_case_ids": True, "hash_key": "a long phrase"})
 
     log = build_event_log(config, long_frame(FINISHED))
     again = build_event_log(config, long_frame(FINISHED))
 
     assert "T-1" not in log.traces()
     assert list(log.traces()) == list(again.traces())
+
+
+def test_a_hashed_id_cannot_be_found_by_hashing_every_likely_id():
+    config = make_config(privacy={"hash_case_ids": True, "hash_key": "a long phrase"})
+    guess = hashlib.sha256(b"T-1").hexdigest()[:12]
+
+    assert guess not in build_event_log(config, long_frame(FINISHED)).traces()
+
+
+def test_the_last_day_of_the_window_ends_at_midnight():
+    config = make_config(cases={"window": ["2026-03-01", "2026-03-31"]})
+    frame = long_frame([("T-1", "Repair done", "2026-03-31 15:00"),
+                        ("T-2", "Repair done", "2026-04-01")])
+
+    assert list(build_event_log(config, frame).traces()) == ["T-1"]
+
+
+def test_a_misspelt_column_stops_the_run_and_suggests_the_right_one():
+    config = make_config(shape={
+        "layout": "wide", "activity_column": None, "timestamp_column": None,
+        "milestone_columns": {"dropped_at": "Bike dropped off",
+                              "repaird_at": "Repair done"},
+    })
+    frame = pd.DataFrame([{"ticket_id": "T-1", "dropped_at": "2026-03-02",
+                           "repaired_at": "2026-03-04"}])
+
+    with pytest.raises(DataError, match="did you mean 'repaired_at'"):
+        build_event_log(config, frame)
+
+
+def test_an_export_with_its_own_case_id_column_does_not_clash():
+    frame = long_frame(FINISHED).assign(case_id="internal", timestamp="nonsense")
+
+    assert list(build_event_log(make_config(), frame).traces()) == ["T-1"]
+
+
+def test_an_ambiguous_date_order_is_reported():
+    frame = long_frame([("T-1", "Repair done", "03/02/2026")])
+
+    assert "day first or month first" in " ".join(
+        build_event_log(make_config(), frame).quality.concerns())
 
 
 def test_carried_attributes_survive_onto_every_event():

@@ -140,3 +140,62 @@ def test_a_file_with_no_dates_at_all_is_refused(tmp_path):
 def test_profiling_an_unreadable_path_raises_a_plain_message(tmp_path):
     with pytest.raises(FileNotFoundError):
         profile_file(tmp_path / "missing.csv")
+
+
+def test_a_snapshot_with_a_created_date_is_still_a_snapshot(tmp_path):
+    rows = [dict(row, created_at="2026-02-01", due_date="2026-04-01")
+            for row in SNAPSHOT_ROWS]
+    readiness = assess_readiness(profile_file(write_csv(tmp_path, "s.csv", rows)))
+
+    assert readiness.ok is False
+    assert readiness.layout == "snapshot"
+
+
+@pytest.mark.parametrize("name", ["lastUpdated", "Last Updated", "date_modified"])
+def test_a_last_change_date_is_recognised_however_it_is_written(tmp_path, name):
+    rows = [{"ticket_id": f"T-{index}", "status": "Open",
+             "created_at": "2026-02-01", name: "2026-03-01"} for index in range(5)]
+
+    assert profile_file(write_csv(tmp_path, "s.csv", rows)).detected_layout == "snapshot"
+
+
+def test_an_event_id_is_not_taken_for_the_case(tmp_path):
+    rows = [dict(row, event_id=index) for index, row in enumerate(LONG_ROWS)]
+    profile = profile_file(write_csv(tmp_path, "log.csv", rows))
+
+    assert profile.case_column_candidates[0] == "ticket_id"
+    assert assess_readiness(profile).ok is True
+
+
+def test_a_wrong_guess_can_be_corrected_by_hand(tmp_path):
+    rows = [dict(row, id=index) for index, row in enumerate(LONG_ROWS)]
+    path = write_csv(tmp_path, "log.csv", rows)
+    refused = assess_readiness(profile_file(path))
+
+    assert refused.ok is False
+    assert "--case-column ticket_id" in refused.guidance[0]
+    assert assess_readiness(profile_file(path, case_column="ticket_id")).ok is True
+
+
+def test_two_customers_with_the_same_ticket_table_are_still_refused(tmp_path):
+    rows = [{"ticket_id": f"T-{index}", "customer_id": f"C-{index % 3}",
+             "status": "Open", "created_at": "2026-03-01"} for index in range(12)]
+
+    assert assess_readiness(profile_file(write_csv(tmp_path, "s.csv", rows))).ok is False
+
+
+def test_times_across_a_clock_change_can_be_profiled(tmp_path):
+    rows = [{"ticket_id": "T-1", "event": "Asked", "at": "2026-03-02T09:00:00-05:00"},
+            {"ticket_id": "T-1", "event": "Done", "at": "2026-03-12T09:00:00-04:00"},
+            {"ticket_id": "T-2", "event": "Asked", "at": "2026-03-13T09:00:00-04:00"}]
+
+    assert assess_readiness(profile_file(write_csv(tmp_path, "s.csv", rows))).ok is True
+
+
+def test_two_dates_per_case_comes_with_a_warning(tmp_path):
+    rows = [{"ticket_id": f"T-{index}", "opened_at": "2026-03-01",
+             "closed_at": "2026-03-05"} for index in range(5)]
+    readiness = assess_readiness(profile_file(write_csv(tmp_path, "s.csv", rows)))
+
+    assert readiness.ok is True
+    assert any("Only two dates" in note for note in readiness.notes)

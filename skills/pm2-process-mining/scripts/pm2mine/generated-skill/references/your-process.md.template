@@ -1,15 +1,15 @@
-# {{process_name}} — what the settings mean
+# {{process_name}}: what the settings mean
 
-Written on {{generated_on}} from the intake conversation. Everything here is a
-decision somebody made, not a default that fell out of the data. If one of them
-is wrong, the numbers built on it are wrong in a way nothing else will catch.
+Written on {{generated_on}} from the intake conversation. Check these
+settings with somebody who knows the process, because the numbers are wrong if one
+of them is.
 
 ## Where the data comes from
 
 - File: `{{source_path}}`
 - Format: {{source_format}}
-- Shape: {{layout}} — {{layout_phrase}}
-- Case column: `{{case_column}}` — one case is one {{case_noun}}
+- Shape: {{layout}}, {{layout_phrase}}
+- Case column: `{{case_column}}`
 
 The path is a pattern, so next month's export is picked up without editing
 anything, as long as it is named the same way and lands in the same place.
@@ -18,8 +18,8 @@ anything, as long as it is named the same way and lands in the same place.
 
 {{activity_bullets}}
 
-Anything in the export that is not on this list is reported as unrecognised
-rather than dropped quietly. If it turns out to be noise, add it to
+Anything in the export that is not on this list is kept and reported as
+unrecognised. If it turns out to be noise, add it to
 `activities.drop`. If it is a real step, add it to `activities.canonical`.
 
 ## The order the work should go in
@@ -31,7 +31,7 @@ then checking the log against it would prove nothing.
 
 ## Timestamps
 
-Recorded as **{{semantics}}**, at **{{granularity}}** precision{{timezone_phrase}}.
+Dates are read as **{{date_format}}**. Recorded as **{{semantics}}**, at **{{granularity}}** precision{{timezone_phrase}}.
 
 Start, completion, and when-someone-typed-it-in are three different things, and
 only one of them makes a gap mean waiting. If this is wrong, every duration in
@@ -50,7 +50,7 @@ duration and reports the weekend as a delay nobody can fix.
 
 A case counts as finished once it reaches: {{end_states}}.
 
-Unfinished cases are **{{incomplete}}** — {{incomplete_phrase}}.
+Unfinished cases are **{{incomplete}}**: {{incomplete_phrase}}.
 
 ## Thresholds
 

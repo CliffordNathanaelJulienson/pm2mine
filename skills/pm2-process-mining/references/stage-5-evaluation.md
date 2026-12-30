@@ -1,8 +1,8 @@
-# Stage 5 — evaluation
+# Stage 5: evaluation
 
 The stage most often skipped, and the one that decides whether the report is
-worth anything. The numbers are already right. The question now is whether they
-mean what they appear to mean.
+worth anything. The question now is whether the numbers mean what they appear to
+mean.
 
 ## Walk the checklist out loud
 
@@ -16,7 +16,7 @@ one has changed a conclusion before:
   finding.
 - Is the biggest wait real waiting, or the delay before someone enters the data?
 - Do the timestamps mean the same thing at every step?
-- Are the unfinished cases genuinely still open?
+- Are the unfinished cases really still open?
 
 ## Ask what would have to be true
 
@@ -31,7 +31,7 @@ This takes a few minutes and catches most wrong conclusions.
 
 ## Hold findings loosely in front of the user
 
-Say "the data shows X, which usually means Y — does that match what you see?"
+Say "the data shows X, which usually means Y. Does that match what you see?"
 rather than "your process has a bottleneck at X."
 
 The user knows things the export does not. When they push back, they are usually
@@ -51,7 +51,7 @@ measured it before.
 ## Write down what was rejected
 
 If a finding was investigated and dropped, keep a line about it. It stops the
-same question being reopened next quarter, and it is honest about what the data
+same question being reopened next quarter, and it shows what the data
 could not support.
 
 ## Then stop

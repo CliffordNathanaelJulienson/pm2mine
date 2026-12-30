@@ -10,9 +10,9 @@ import yaml
 from pm2mine.config import load_config
 from pm2mine.generate import generate_skill, slugify
 
-SKILL_CREATOR = Path(
-    "/Users/cliffordnj/.claude/plugins/marketplaces/claude-plugins-official"
-    "/plugins/skill-creator/skills/skill-creator/scripts"
+SKILL_CREATOR = (
+    Path.home() / ".claude/plugins/marketplaces/claude-plugins-official"
+    / "plugins/skill-creator/skills/skill-creator/scripts"
 )
 ROWS = [
     ("T-1", "Bike dropped off", "2026-03-02 09:00"),
@@ -119,7 +119,7 @@ def test_the_vendored_modules_are_copies_not_links(tmp_path, written_config):
 
     assert not vendored.is_symlink()
     assert vendored.read_text(encoding="utf-8") == (
-        Path("pm2mine/worktime.py").read_text(encoding="utf-8")
+        Path("skills/pm2-process-mining/scripts/pm2mine/worktime.py").read_text(encoding="utf-8")
     )
 
 
@@ -189,3 +189,21 @@ def test_the_generated_skill_refuses_a_snapshot_the_same_way(tmp_path,
 
     assert result.returncode == 1
     assert "cannot be mined" in result.stdout.lower()
+
+
+def test_a_generated_skill_finds_next_months_export_beside_its_config(tmp_path):
+    source = Path("examples/invoice-approval")
+    config = source / "process_config.yaml"
+    folder = generate_skill(load_config(config), tmp_path / "out", config_path=config)
+    (folder / "invoices_2027.csv").write_text(
+        (source / "invoices_2026.csv").read_text(encoding="utf-8"), encoding="utf-8")
+
+    result = subprocess.run(
+        [sys.executable, str(folder / "scripts" / "run_analysis.py")],
+        capture_output=True, text=True, cwd=tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    assert str(Path.cwd()) not in (folder / "SKILL.md").read_text(encoding="utf-8")
+    assert "{{" not in (folder / "SKILL.md").read_text(encoding="utf-8")
+    assert "{{" not in (folder / "references" / "your-process.md").read_text(
+        encoding="utf-8")

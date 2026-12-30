@@ -11,7 +11,7 @@ calling it the process. Read this before stating a conclusion out loud.
 afternoon, or when the paperwork comes back to the office.
 
 **Check:** look at the distribution of the *time of day* and *day of week* of the
-later step. Real work spreads out. Data entry clusters — at 17:00, or on
+later step. Real work spreads out. Data entry clusters at 17:00, or on
 Mondays, or in one weekly batch.
 
 **Ask:** "When that field gets filled in, has the work just happened, or does
@@ -67,8 +67,8 @@ that never existed.
 **Looks like:** a long wait at a step involving a supplier, a customer, or
 another department.
 
-**Might be:** exactly what it appears to be, and still worth reporting — but as
-information, not as something to fix. Waiting for a customer to approve a quote
+**Might be:** exactly what it appears to be, and still worth reporting as
+information. Waiting for a customer to approve a quote
 is not inefficiency. Not knowing it takes eleven days is.
 
 ## The stated flow is the problem

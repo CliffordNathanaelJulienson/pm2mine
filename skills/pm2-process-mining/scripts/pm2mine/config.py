@@ -8,12 +8,15 @@ raised here are written for them.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import yaml
+
+from pm2mine.dates import NAMED_FORMATS
+from pm2mine.tables import resolve_paths
 
 WORKDAY_NAMES = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 DEFAULT_WORKING_DAYS = ("mon", "tue", "wed", "thu", "fri")
@@ -35,6 +38,22 @@ def _tuple(value, default: tuple = ()) -> tuple:
     if isinstance(value, (list, tuple)):
         return tuple(value)
     return (value,)
+
+
+def _clock(value) -> str:
+    """A time of day as HH:MM.
+
+    YAML reads an unquoted 17:00 as the number 1020, counting in base 60, and a
+    bare 9 as nine. Both are what people type, so both are understood here.
+    """
+    if isinstance(value, int) and not isinstance(value, bool):
+        hours, minutes = (value, 0) if value <= 24 else divmod(value, 60)
+        text = f"{hours:02d}:{minutes:02d}"
+    else:
+        text = str(value).strip()
+        if text[1:2] == ":":
+            text = "0" + text
+    return "00:00" if text in ("24:00", "24:00:00") else text
 
 
 def _format_from_path(path: str) -> str:
@@ -108,6 +127,7 @@ class Analysis:
 @dataclass(frozen=True)
 class Privacy:
     hash_case_ids: bool = False
+    hash_key: str = ""
     carry_attributes: tuple[str, ...] = ()
 
 
@@ -228,7 +248,12 @@ def build_config(raw: dict) -> ProcessConfig:
         calendar=Calendar(
             duration_basis=calendar_raw.get("duration_basis") or "business",
             working_days=_tuple(calendar_raw.get("working_days"), DEFAULT_WORKING_DAYS),
-            working_hours=_tuple(calendar_raw.get("working_hours"), DEFAULT_WORKING_HOURS),
+            working_hours=tuple(
+                _clock(value)
+                for value in _tuple(
+                    calendar_raw.get("working_hours"), DEFAULT_WORKING_HOURS
+                )
+            ),
             holidays=_tuple(calendar_raw.get("holidays")),
         ),
         cases=Cases(
@@ -246,6 +271,7 @@ def build_config(raw: dict) -> ProcessConfig:
         ),
         privacy=Privacy(
             hash_case_ids=bool(privacy_raw.get("hash_case_ids", False)),
+            hash_key=str(privacy_raw.get("hash_key") or ""),
             carry_attributes=_tuple(privacy_raw.get("carry_attributes")),
         ),
         normative=parse_normative_flow(
@@ -405,8 +431,8 @@ def _check_shape(raw: dict, issues: _Collector, canonical: set[str]) -> None:
     if not str(section.get("case_column", "") or "").strip():
         issues.error(
             "shape.case_column",
-            "Name the column that identifies one case — a job number, a ticket "
-            "id, an order number.",
+            "Name the column that identifies one case, such as a job number, a "
+            "ticket id or an order number.",
         )
 
     milestones = section.get("milestone_columns") or {}
@@ -482,6 +508,14 @@ def _check_timestamps(raw: dict, issues: _Collector) -> None:
             "timestamps.tie_break",
             "Ordering ties by 'normative_order' needs a normative_flow to order "
             "them by. Add one, or use 'source_order'.",
+        )
+
+    written = str(section.get("format") or "auto")
+    if written not in NAMED_FORMATS and "%" not in written:
+        issues.error(
+            "timestamps.format",
+            f"'{written}' is not a date format this can read. Use "
+            f"{', '.join(NAMED_FORMATS)}, or a pattern such as '%d/%m/%Y %H:%M'.",
         )
 
     timezone = section.get("timezone")
@@ -563,18 +597,25 @@ def _check_calendar(raw: dict, issues: _Collector) -> None:
             "Give exactly two times, a start and an end, like ['09:00', '17:00'].",
         )
     else:
-        opens, closes = (_parse_time(hours[0]), _parse_time(hours[1]))
+        opens, closes = (_parse_time(_clock(hours[0])), _parse_time(_clock(hours[1])))
         if opens is None or closes is None:
             issues.error(
                 "calendar.working_hours",
                 f"Could not read '{hours[0]}' to '{hours[1]}' as times. Use 24-hour "
                 "HH:MM.",
             )
-        elif opens >= closes:
+        elif opens == closes:
             issues.error(
                 "calendar.working_hours",
-                f"The day starts at {hours[0]} and ends at {hours[1]}, which is "
-                "not a day. Overnight shifts are not supported yet.",
+                f"The day opens and closes at {_clock(hours[0])}. If work runs "
+                "around the clock, set calendar.duration_basis to wall_clock.",
+            )
+        elif opens > closes:
+            issues.warn(
+                "calendar.working_hours",
+                f"{_clock(hours[0])} to {_clock(hours[1])} is read as a night shift "
+                "that ends the next morning. If that is not what you meant, swap "
+                "the two times.",
             )
         elif (_section(raw, "timestamps").get("granularity") or "day") == "day" and (
             "working_hours" in section
@@ -725,6 +766,17 @@ def _check_analysis(raw: dict, issues: _Collector) -> None:
         )
 
 
+def _check_privacy(raw: dict, issues: _Collector) -> None:
+    section = _section(raw, "privacy")
+    if section.get("hash_case_ids") and len(str(section.get("hash_key") or "")) < 8:
+        issues.error(
+            "privacy.hash_key",
+            "Hashing needs a private phrase of at least 8 characters. Without one, "
+            "anybody can hash T-0001, T-0002 and so on until they find a match. "
+            "Keep the same phrase each month and don't share it.",
+        )
+
+
 def validate_config(raw) -> ValidationResult:
     """Check a parsed config and report every problem at once.
 
@@ -747,11 +799,57 @@ def validate_config(raw) -> ValidationResult:
     _check_normative(raw, issues, canonical)
     _check_cases(raw, issues, canonical)
     _check_analysis(raw, issues)
+    _check_privacy(raw, issues)
 
     return ValidationResult(tuple(issues.errors), tuple(issues.warnings))
 
 
 # --- the front door ----------------------------------------------------------
+
+
+def read_raw(path: str | Path):
+    """Read the YAML, turning a syntax error into something readable."""
+    try:
+        return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError as problem:
+        mark = getattr(problem, "problem_mark", None)
+        where = f" near line {mark.line + 1}" if mark else ""
+        raise ConfigError(
+            [Issue("yaml", f"The file could not be read{where}. Check the "
+                           "indentation, and that every quote and bracket is closed.")],
+            source=path,
+        ) from None
+
+
+def _locate_source(config: ProcessConfig, config_path: str | Path) -> ProcessConfig:
+    """Look for the export beside the config when it isn't in this folder.
+
+    A path is tried as written first. A generated skill is run from anywhere, so
+    the folder its config sits in is the next place to look.
+    """
+    written = Path(config.source.path)
+    if written.is_absolute():
+        return config
+    try:
+        resolve_paths(written)
+        return config
+    except FileNotFoundError:
+        beside = Path(config_path).resolve().parent / written
+    try:
+        resolve_paths(beside)
+    except FileNotFoundError:
+        return config
+    return replace(config, source=replace(config.source, path=str(beside)))
+
+
+def use_export(config: ProcessConfig, path: str | Path) -> ProcessConfig:
+    """The same config, pointed at a different export."""
+    return replace(
+        config,
+        source=replace(
+            config.source, path=str(path), format=_format_from_path(str(path))
+        ),
+    )
 
 
 def load_config(path: str | Path) -> ProcessConfig:
@@ -760,8 +858,8 @@ def load_config(path: str | Path) -> ProcessConfig:
     Raises `ConfigError` naming every problem at once. Warnings are not raised;
     read them with `validate_config` when you need them.
     """
-    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    raw = read_raw(path)
     result = validate_config(raw)
     if not result.ok:
         raise ConfigError(result.errors, source=path)
-    return build_config(raw)
+    return _locate_source(build_config(raw), path)

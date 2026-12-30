@@ -1,6 +1,6 @@
-# A worked example. The export beside this file is synthetic: it was generated
-# with a known slow step, a known amount of rework and a known number of cases
-# that skip a step, so you can check the report finds what was put there.
+# A repair shop example, with one row per event. The export is made up. The repair
+# takes three working days, one job in ten is repaired twice, and a few jobs skip
+# the estimate, so you can check that the report finds all three.
 #
 # Run it with:
 #   python -m pm2mine analyse examples/bike-repair/process_config.yaml --out findings.md
@@ -12,7 +12,7 @@ process:
 
 source:
   # A glob, so next month's export is picked up without editing anything.
-  path: "examples/bike-repair/repairs_*.csv"
+  path: "repairs_*.csv"
   format: csv
   encoding: utf-8
 
@@ -26,7 +26,8 @@ timestamps:
   format: auto
   timezone: "America/Toronto"
   granularity: minute
-  # The date is filled in when the step finishes, so a gap is genuine waiting.
+  # The date is filled in when the step finishes, so a gap holds the wait
+  # and the next step's own work.
   semantics: completion
   tie_break: normative_order
 
@@ -38,7 +39,7 @@ activities:
     - "Customer picked up"
 
 calendar:
-  # Wall clock on a shop that closes at six would report every night as a delay.
+  # Counting every hour would report each night and weekend as a delay.
   duration_basis: business
   working_days: [mon, tue, wed, thu, fri]
   working_hours: ["09:00", "17:00"]
@@ -53,7 +54,7 @@ normative_flow:
 
 cases:
   # Some bikes were still on the rack when this export was taken. Counted
-  # separately rather than dragging the timings toward zero.
+  # separately, so they do not make the timings look shorter.
   incomplete: flag
   incomplete_rule: last_activity_not_in_end_states
   end_states: ["Customer picked up"]

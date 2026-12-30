@@ -1,18 +1,17 @@
 """Compare what happened against the way the user says the work should go.
 
 Two backends behind one call. The rules backend needs nothing beyond pandas and
-sorts each case into categories a shop owner can read: a step missing, steps out
-of order, a step repeated that should not repeat. The alignment backend needs
-pm4py and produces a fitness number and the cheapest repair for each case.
+sorts each case into plain categories: a step missing, steps out of order, a
+step repeated that should not repeat. The alignment backend needs pm4py and
+gives a fitness number. pm4py can be hard to install, so everything has to work
+without it. The report names whichever one ran.
 
-Install friction is the likeliest way this skill fails for a non-technical user,
-so it has to work without pm4py and be better with it. Whichever ran is named in
-the result, and in the report.
+Unfinished cases are not judged. A case still waiting for its last step has not
+skipped it.
 
-One warning is built in. If the stated flow is wrong, conformance comes back
-terrible and it looks like the process is broken when the model is. When almost
-nothing conforms, `model_suspect` is set and the most common real path is put
-next to the stated one.
+If the stated flow is wrong, nearly every case will look wrong too. When almost
+nothing conforms, `model_suspect` is set and the report shows the most common
+real path next to the stated one.
 """
 
 from __future__ import annotations
@@ -48,6 +47,7 @@ class Conformance:
     activity_deviations: dict[str, int] = field(default_factory=dict)
     fitness: float | None = None
     model_suspect: bool = False
+    open_cases_not_judged: int = 0
     stated_flow: tuple[str, ...] = ()
     most_common_variant: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
@@ -335,6 +335,7 @@ def check(
     normative,
     backend: str = "auto",
     max_cases_for_alignment: int = 50_000,
+    include_open: bool = False,
 ) -> Conformance:
     """Check an event log against a stated flow, or explain why it was skipped."""
     if normative is None:
@@ -356,6 +357,23 @@ def check(
             stated_flow=stated,
             notes=("The event log is empty, so there was nothing to check.",),
         )
+
+    not_judged = 0
+    if not include_open:
+        finished = set(log.complete_cases())
+        not_judged = len(traces) - len(finished)
+        traces = {case: steps for case, steps in traces.items() if case in finished}
+        if not traces:
+            return Conformance(
+                backend="skipped",
+                stated_flow=stated,
+                open_cases_not_judged=not_judged,
+                notes=(
+                    "No case in this export has finished, so there was nothing to "
+                    "check against the flow yet. If some have, check cases.end_states "
+                    "in the config.",
+                ),
+            )
 
     variants = Counter(tuple(sequence) for sequence in traces.values())
     chosen, notes = _choose_backend(
@@ -393,10 +411,9 @@ def check(
     )
     if suspect:
         notes.append(
-            f"Only {share:.0%} of cases follow the stated flow. Before reading that "
-            "as a broken process, check the model: an incomplete or slightly wrong "
-            "description produces exactly this result. The most common real path is "
-            "shown beside the stated one in the report."
+            f"Only {share:.0%} of cases follow the flow you described. Check the "
+            "model first, because a description with one step wrong gives this same "
+            "result. Compare it with the most common path above."
         )
 
     return Conformance(
@@ -406,6 +423,7 @@ def check(
         activity_deviations=dict(by_activity),
         fitness=fitness,
         model_suspect=suspect,
+        open_cases_not_judged=not_judged,
         stated_flow=stated,
         most_common_variant=most_common,
         notes=tuple(notes),

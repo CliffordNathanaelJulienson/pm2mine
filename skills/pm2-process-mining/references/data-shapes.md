@@ -2,7 +2,7 @@
 
 Only the first two can be mined. Telling them apart is the first real decision.
 
-## Long — one row per event
+## Long: one row per event
 
 ```
 ticket_id,event,event_time
@@ -25,7 +25,7 @@ shape:
 
 The giveaway: the case id repeats down the column.
 
-## Wide — one row per case, a dated column per milestone
+## Wide: one row per case, a dated column per milestone
 
 ```
 ticket_id,dropped_at,estimated_at,repaired_at,picked_up_at
@@ -59,7 +59,18 @@ share a timestamp, and something has to order them. That is
 edge cases. With a stated flow, `normative_order` is usually right. Say out loud
 that it is an assumption.
 
-## Snapshot — one row per case, a status, a last-updated date
+### The same shape in an office
+
+```
+invoice_no,received_on,checked_on,approved_on,paid_on
+INV-001,05/01/2026,06/01/2026,12/01/2026,14/01/2026
+INV-002,06/01/2026,07/01/2026,13/01/2026,
+```
+
+Nothing changes except the names. These dates are day first, which is
+`timestamps.format: day_first`.
+
+## Snapshot: one row per case, a status, a last-updated date
 
 ```
 ticket_id,status,last_updated
@@ -69,7 +80,8 @@ T-2,Estimate given,2026-03-03
 
 **Cannot be mined.** Every time a case moved on, the status was overwritten. The
 file holds where each case stands today and nothing about how it got there. The
-`last_updated` column dates the most recent change only.
+`last_updated` column dates the most recent change only. A `created_at` or a
+`due_date` beside it does not help, because neither one is a step in between.
 
 There is no clever reconstruction. Two cases that took wildly different routes to
 "Repair done" are identical rows here. Anything reported from this would be
@@ -77,7 +89,7 @@ invented.
 
 What to tell the user:
 
-- Keep the history instead of replacing it — a new row per status change.
+- Keep the history instead of replacing it, with a new row per status change.
 - Or add a dated column per step to the same table, which turns it wide.
 - Or look for an audit log, activity feed, or status-change export elsewhere in
   the tool. That is often exactly the long-shaped file needed.
